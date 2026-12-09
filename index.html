@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>ROOT | The Cold Cases</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --red:#cc0000;
+  --dark:#050505;
+  --panel:#101010;
+  --muted:#999;
+  --green:#19b96b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--dark);
+  color:#eee;
+  font-family:'Vazirmatn',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 50% 0%,#4a000033,transparent 55%),
+    linear-gradient(#0009,#000c),
+    url('root-bg.webp') center/cover no-repeat;
+  opacity:.65;
+  z-index:-1;
+}
+button,select {font-family:inherit}
+button {cursor:pointer}
+header {
+  text-align:center;
+  padding:35px 15px 20px;
+}
+.logo {
+  font-family:'Share Tech Mono',monospace;
+  color:#e00000;
+  font-size:clamp(55px,15vw,100px);
+  font-weight:bold;
+  letter-spacing:9px;
+  text-shadow:0 0 10px #f00,0 0 35px #900;
+  line-height:1.2;
+}
+.subtitle {
+  color:#aaa;
+  letter-spacing:4px;
+  font-size:12px;
+}
+.tagline {
+  color:#c00;
+  margin-top:12px;
+  font-size:13px;
+}
+main {
+  width:min(950px,94%);
+  margin:auto;
+}
+.intro {
+  text-align:center;
+  padding:30px 18px;
+  margin:20px 0;
+  border:1px solid #660000;
+  background:#080808dd;
+  box-shadow:0 0 30px #70000018;
+}
+.intro h1 {
+  font-size:24px;
+  color:#e00000;
+}
+.intro p {
+  color:#aaa;
+  line-height:2;
+  font-size:14px;
+}
+.primary {
+  background:#b90000;
+  color:white;
+  border:1px solid #ff3030;
+  padding:13px 30px;
+  font-size:15px;
+  border-radius:5px;
+  box-shadow:0 0 18px #b0000044;
+  transition:.2s;
+}
+.primary:hover {background:#ed0000}
+.hidden {display:none!important}
+.section-title {
+  text-align:center;
+  color:#e00000;
+  font-size:21px;
+  margin:35px 0 8px;
+}
+.hint {
+  color:#888;
+  text-align:center;
+  font-size:13px;
+  margin-bottom:22px;
+}
+.progress {
+  height:5px;
+  background:#222;
+  border-radius:20px;
+  overflow:hidden;
+  margin:15px 0 25px;
+}
+.progress-fill {
+  height:100%;
+  width:0%;
+  background:#e00000;
+  transition:width .4s;
+}
+.counter {
+  text-align:center;
+  color:#aaa;
+  font-size:13px;
+  margin:12px;
+}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.card {
+  height:205px;
+  perspective:1000px;
+  cursor:pointer;
+}
+.card-inner {
+  width:100%;
+  height:100%;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .7s;
+}
+.card.flipped .card-inner {
+  transform:rotateY(180deg);
+}
+.card-face {
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border:1px solid #850000;
+  border-radius:7px;
+  background:linear-gradient(145deg,#191919,#080808);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  text-align:center;
+}
+.card-front {
+  box-shadow:inset 0 0 20px #70000017;
+}
+.card-front .number {
+  color:#e00000;
+  font-family:'Share Tech Mono',monospace;
+  font-size:29px;
+}
+.card-front .type {
+  color:#ddd;
+  font-size:13px;
+  margin-top:9px;
+}
+.watermark {
+  color:#4b0000;
+  font-family:'Share Tech Mono',monospace;
+  letter-spacing:4px;
+  font-size:12px;
+  margin-top:12px;
+}
+.card-back {
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg,#210707,#0a0808);
+  border-color:#c00;
+  justify-content:flex-start;
+  align-items:stretch;
+  overflow-y:auto;
+}
+.card-back h3 {
+  color:#ff3b3b;
+  font-size:14px;
+  margin:0 0 9px;
+}
+.card-back p {
+  color:#ddd;
+  font-size:12px;
+  line-height:1.9;
+  margin:0;
+  text-align:right;
+}
+.card-back small {
+  color:#a66;
+  margin-top:auto;
+  padding-top:7px;
+  text-align:center;
+}
+.deduction {
+  margin:45px 0 30px;
+  padding:25px 18px;
+  background:#0b0b0b;
+  border:1px solid #8a0000;
+  border-radius:8px;
+  text-align:center;
+  animation:appear .8s ease;
+}
+@keyframes appear {
+  from {opacity:0;transform:translateY(25px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.deduction h2 {color:#e00000}
+.deduction p {color:#aaa;font-size:13px;line-height:2}
+.field {
+  text-align:right;
+  margin:20px 0;
+}
+.field label {
+  display:block;
+  color:#ddd;
+  margin-bottom:9px;
+  font-size:14px;
+}
+select {
+  width:100%;
+  padding:13px;
+  color:white;
+  background:#171717;
+  border:1px solid #650000;
+  border-radius:5px;
+  font-size:14px;
+}
+.result {
+  margin-top:20px;
+  padding:15px;
+  border-radius:5px;
+  line-height:2;
+  font-size:14px;
+}
+.success {
+  background:#092317;
+  border:1px solid #15945a;
+  color:#5dffa8;
+}
+.error {
+  background:#290707;
+  border:1px solid #bd1717;
+  color:#ff7777;
+}
+body.won {
+  background:#06140d;
+}
+body.shake {
+  animation:shake .4s;
+}
+@keyframes shake {
+  0%,100% {transform:translateX(0)}
+  20%,60% {transform:translateX(-7px)}
+  40%,80% {transform:translateX(7px)}
+}
+footer {
+  text-align:center;
+  padding:35px 10px;
+  color:#555;
+  font-size:11px;
+  letter-spacing:2px;
+}
+@media(max-width:600px) {
+  .cards {gap:8px}
+  .card {height:185px}
+  .card-face {padding:8px}
+  .card-front .number {font-size:23px}
+  .card-front .type {font-size:11px}
+  .card-back h3 {font-size:12px}
+  .card-back p {font-size:10px;line-height:1.8}
+}
+@media(max-width:370px) {
+  .card {height:165px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">ROOT</div>
+  <div class="subtitle">THE COLD CASES</div>
+  <div class="tagline">هر مدرک یک راز است. هر راز یک حقیقت.</div>
+</header>
+
+<main>
+  <section class="intro" id="intro">
+    <h1>پرونده شماره ۰۰۱</h1>
+    <h2>مرگ مرموز ویکتور</h2>
+    <p>
+      ساعت ۳:۱۵ بامداد، ویکتور در خانه خود مرده پیدا شد.
+      هیچ‌کس حقیقت را نمی‌گوید.
+      نه شاهدها، نه مظنون‌ها.
+      ۹ مدرک در اختیار توست.
+      حقیقت را کشف کن و قاتل را پیدا کن.
+    </p>
+    <button class="primary" onclick="startGame()">شروع تحقیقات</button>
+  </section>
+
+  <section id="game" class="hidden">
+    <h2 class="section-title">پرونده شواهد</h2>
+    <p class="hint">برای مشاهده هر مدرک، کارت را لمس کن.</p>
+    <div class="counter" id="counter">۰ از ۹ مدرک بررسی شده</div>
+    <div class="progress"><div class="progress-fill" id="progress"></div></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="deduction hidden" id="deduction">
+    <h2>مرحله نهایی: کشف حقیقت</h2>
+    <p>تمام مدارک را بررسی کردی. حالا با تکیه بر شواهد، قاتل و سلاح قتل را انتخاب کن.</p>
+
+    <div class="field">
+      <label for="killer">قاتل چه کسی است؟</label>
+      <select id="killer">
+        <option value="">انتخاب مظنون...</option>
+        <option value="lucy">لوسی (منشی)</option>
+        <option value="doctor">دکتر آرمیتاژ</option>
+        <option value="marcus">مارکوس (شریک)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="weapon">سلاح قتل چه بوده است؟</label>
+      <select id="weapon">
+        <option value="">انتخاب سلاح...</option>
+        <option value="cyanide">سیانور</option>
+        <option value="knife">چاقو</option>
+        <option value="gun">اسلحه</option>
+      </select>
+    </div>
+
+    <button class="primary" onclick="checkAnswer()">ثبت نتیجه تحقیقات</button>
+    <div id="result" class="hidden"></div>
+  </section>
+</main>
+
+<footer>ROOT • THE COLD CASES • CLASSIFIED</footer>
+
+<script>
+const evidence = [
+  {
+    type:"شاهد",
+    title:"فنجان چای",
+    desc:"روی فنجان جای رژ لب قرمز هست. ویکتور تنها زندگی می‌کرده و مرد بوده."
+  },
+  {
+    type:"شاهد",
+    title:"پنجره باز",
+    desc:"پنجره باز است، اما فرش خیس نیست. باران شب گذشته به سمت مخالف می‌باریده."
+  },
+  {
+    type:"اظهارات",
+    title:"لوسی (منشی)",
+    desc:"«من تا ساعت ۳ و نیم اینجا بودم، بعدش رفتم خونه.»"
+  },
+  {
+    type:"شاهد",
+    title:"ساعت دیواری",
+    desc:"ساعت روی ۳:۱۵ متوقف شده است. این زمان دقیق قتل است."
+  },
+  {
+    type:"شاهد",
+    title:"معاینه پزشکی",
+    desc:"ویکتور با سیانور مسموم شده است. سیانور فقط در کیف دکتر آرمیتاژ پیدا می‌شود."
+  },
+  {
+    type:"اظهارات",
+    title:"دکتر آرمیتاژ",
+    desc:"«من ساعت ۲ از پیش او رفتم. کیفم را همان‌جا جا گذاشتم و بعداً برگشتم.»"
+  },
+  {
+    type:"شاهد",
+    title:"ردپای پنهان",
+    desc:"در راهروی منتهی به اتاق، یک جای پای زنانه با پاشنه بلند وجود دارد."
+  },
+  {
+    type:"اظهارات",
+    title:"مارکوس (شریک)",
+    desc:"«سر ساعت ۳ من در بانک بودم، فیش تراکنش هم دارم.»"
+  },
+  {
+    type:"شاهد",
+    title:"تناقض زمانی",
+    desc:"لوسی ادعا می‌کند ساعت ۳:۳۰ رفته، اما دوربین مداربسته ساعت ۳:۱۰ او را در حال خروج از ساختمان ثبت کرده است."
+  }
+];
+
+let opened = new Set();
+
+const persianNumbers = n =>
+  String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+
+function startGame() {
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  renderCards();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function renderCards() {
+  const container = document.getElementById("cards");
+  container.innerHTML = "";
+
+  evidence.forEach((item,index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <div class="number">${persianNumbers(index+1)}</div>
+          <div class="type">${item.type}</div>
+          <div class="watermark">ROOT</div>
+        </div>
+        <div class="card-face card-back">
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <small>مدرک شماره ${persianNumbers(index+1)}</small>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click",() => {
+      if(opened.has(index)) return;
+
+      card.classList.add("flipped");
+      opened.add(index);
+      updateProgress();
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function updateProgress() {
+  const count = opened.size;
+  document.getElementById("counter").textContent =
+    persianNumbers(count)+" از ۹ مدرک بررسی شده";
+
+  document.getElementById("progress").style.width =
+    (count/9*100)+"%";
+
+  if(count===9) {
+    setTimeout(() => {
+      const section = document.getElementById("deduction");
+      section.classList.remove("hidden");
+      section.scrollIntoView({behavior:"smooth",block:"center"});
+    },600);
+  }
+}
+
+function checkAnswer() {
+  const killer = document.getElementById("killer").value;
+  const weapon = document.getElementById("weapon").value;
+  const result = document.getElementById("result");
+
+  result.className = "result";
+  result.classList.remove("hidden");
+  document.body.classList.remove("won","shake");
+
+  if(!killer || !weapon) {
+    result.classList.add("error");
+    result.textContent = "لطفاً قاتل و سلاح قتل را انتخاب کن.";
+    return;
+  }
+
+  if(killer==="lucy" && weapon==="cyanide") {
+    result.classList.add("success");
+    result.innerHTML =
+      "پرونده با موفقیت حل شد! 🩸<br><br>"+
+      "تو حقیقت را کشف کردی! قاتل لوسی است و سلاح قتل سیانور بوده است.<br>"+
+      "تناقض زمانی، ادعای او را زیر سؤال برد. تحقیقات به پایان رسید. "+
+      "کارآگاه، تو موفق شدی!";
+    document.body.classList.add("won");
+  } else {
+    result.classList.add("error");
+    result.innerHTML =
+      "پاسخ اشتباه است! پرونده هنوز حل نشده.<br><br>"+
+      "به تناقض ساعت‌ها دقت کن. "+
+      "چه کسی درباره زمان خروجش حقیقت را نمی‌گوید؟ "+
+      "دوباره مدارک را بررسی کن.";
+    document.body.classList.add("shake");
+  }
+
+  result.scrollIntoView({behavior:"smooth",block:"center"});
+}
+</script>
+</body>
+</html>
