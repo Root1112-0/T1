@@ -498,5 +498,189 @@ function checkAnswer() {
   result.scrollIntoView({behavior:"smooth",block:"center"});
 }
 </script>
+  <script>
+(function () {
+  const style = document.createElement("style");
+  style.textContent = `
+    #caseMenu {text-align:center;padding:25px 15px;margin:20px 0;background:#090909;border:1px solid #770000}
+    #caseMenu button {margin:8px}
+    #caseTwo {display:none;margin:25px 0;padding:20px;background:#07121d;border:1px solid #1672a5;border-radius:8px}
+    #caseTwo h2 {color:#54baff;text-align:center}
+    #caseTwo .c2hint {color:#9bbbd0;text-align:center;line-height:2;font-size:13px}
+    #caseTwo .c2cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+    #caseTwo .c2card {min-height:180px;padding:12px;background:#0c1c2a;border:1px solid #24658c;border-radius:7px;text-align:center;cursor:pointer}
+    #caseTwo .c2card strong {display:block;color:#62c5ff;font-size:23px;margin:10px}
+    #caseTwo .c2card p {display:none;color:#e0edf5;font-size:12px;line-height:2;text-align:right}
+    #caseTwo .c2card.open p {display:block}
+    #caseTwo .c2card.open strong {display:none}
+    #caseTwo .c2field {text-align:right;margin:18px 0}
+    #caseTwo label {display:block;color:#dceeff;margin-bottom:8px}
+    #caseTwo select {border-color:#24658c}
+    #caseTwo .c2result {padding:14px;margin-top:18px;line-height:2}
+    #caseTwo .c2back {background:#17364b;border:1px solid #398ab8;color:white;padding:10px 20px;border-radius:5px;margin:12px}
+    @media(max-width:600px){#caseTwo .c2cards{gap:6px}#caseTwo .c2card{padding:7px;min-height:170px}}
+  `;
+  document.head.appendChild(style);
+
+  const main = document.querySelector("main");
+  const intro = document.getElementById("intro");
+
+  const menu = document.createElement("section");
+  menu.id = "caseMenu";
+  menu.innerHTML = `
+    <h2 style="color:#e00000">انتخاب پرونده</h2>
+    <p style="color:#aaa">پرونده‌ای را برای شروع تحقیقات انتخاب کن.</p>
+    <button class="primary" id="chooseCase1">پرونده ۰۰۱ | مرگ مرموز ویکتور</button>
+    <button class="primary" style="background:#07517b;border-color:#42baff" id="chooseCase2">پرونده ۰۰۲ | آخرین تماس</button>
+  `;
+  main.insertBefore(menu, intro);
+  intro.classList.add("hidden");
+
+  const caseTwo = document.createElement("section");
+  caseTwo.id = "caseTwo";
+  caseTwo.innerHTML = `
+    <h2>پرونده شماره ۰۰۲: آخرین تماس</h2>
+    <p class="c2hint">
+      الیاس نایت، مدیر یک شرکت مالی، در اتاق کار قفل‌شده‌اش مرده پیدا شده است.
+      چهار نفر به او دسترسی داشته‌اند. یکی از آن‌ها برای ساختن یک alibi، آخرین تماس را جعل کرده است.
+      تمام ۹ مدرک را بررسی کن و قاتل، روش قتل و انگیزه را پیدا کن.
+    </p>
+    <div style="text-align:center;color:#8dcfff" id="c2counter">۰ از ۹ مدرک بررسی شده</div>
+    <div class="progress" style="background:#183044"><div id="c2progress" class="progress-fill" style="background:#35aaff"></div></div>
+    <div class="c2cards" id="c2cards"></div>
+    <div id="c2deduction" style="display:none;margin-top:30px">
+      <h2>مرحله نهایی: کشف حقیقت</h2>
+      <div class="c2field">
+        <label for="c2killer">قاتل چه کسی است؟</label>
+        <select id="c2killer">
+          <option value="">انتخاب مظنون...</option>
+          <option value="neda">ندا، دستیار شخصی</option>
+          <option value="arman">آرمان، شریک تجاری</option>
+          <option value="soroush">سروش، پزشک</option>
+          <option value="kamran">کامران، نگهبان</option>
+        </select>
+      </div>
+      <div class="c2field">
+        <label for="c2method">روش قتل چه بوده است؟</label>
+        <select id="c2method">
+          <option value="">انتخاب روش...</option>
+          <option value="medicine">دست‌کاری داروی شبانه</option>
+          <option value="fall">صحنه‌سازی سقوط</option>
+          <option value="suffocation">خفگی</option>
+        </select>
+      </div>
+      <div class="c2field">
+        <label for="c2motive">انگیزه چه بوده است؟</label>
+        <select id="c2motive">
+          <option value="">انتخاب انگیزه...</option>
+          <option value="fraud">پنهان‌کردن اختلاس مالی</option>
+          <option value="revenge">انتقام شخصی</option>
+          <option value="inheritance">رسیدن به ارث</option>
+        </select>
+      </div>
+      <button class="primary" style="background:#07517b;border-color:#42baff" id="c2submit">ثبت نتیجه تحقیقات</button>
+      <div id="c2result" class="hidden c2result"></div>
+    </div>
+    <div style="text-align:center">
+      <button class="c2back" id="backFromCase2">بازگشت به انتخاب پرونده‌ها</button>
+    </div>
+  `;
+  main.appendChild(caseTwo);
+
+  const clues = [
+    ["گزارش پزشکی","علت مرگ، ورود یک مادهٔ غیرمجاز به بدن از طریق قرص شبانه بوده است. هیچ نشانه‌ای از درگیری فیزیکی دیده نشده."],
+    ["جعبه دارو","بستهٔ اصلی داروها دست‌نخورده است؛ اما قرص داخل خانهٔ ساعت ۱۰ شبِ جعبهٔ هفتگی با بقیه مطابقت ندارد."],
+    ["برنامه مراقبت","طبق یادداشت الیاس، فقط دستیار شخصی او، ندا، هر هفته جعبهٔ داروهایش را مرتب می‌کرد. پزشک فقط نسخه را می‌نوشت."],
+    ["قفل اتاق دارو","گزارش قفل دیجیتال نشان می‌دهد ساعت ۲۰:۱۴ با کد اختصاصی ندا، کمد دارو باز شده است. کد دیگران در آن ساعت ثبت نشده."],
+    ["دوربین پارکینگ","ندا گفته بود ساعت ۲۰:۰۰ ساختمان را ترک کرده؛ اما دوربین خروج خودروی او را ساعت ۲۰:۳۷ ثبت کرده است."],
+    ["تماس آخر","گزارش تلفن، تماس ساعت ۲۱:۴۸ را نشان می‌دهد؛ اما فایل صدای الیاس ساعت ۱۹:۱۲ ضبط شده و سیستم آن را از دستگاه ضبط پخش کرده، نه از یک تماس زنده."],
+    ["اظهارات ندا","ندا ادعا می‌کند در تماس زندهٔ ۲۱:۴۸ با الیاس صحبت کرده و او کاملاً هوشیار بوده است. گزارش فنی نشان می‌دهد چنین گفت‌وگوی زنده‌ای رخ نداده."],
+    ["دفتر حساب‌ها","نسخهٔ پشتیبان دفتر مالی، چند انتقال پول تأییدنشده را با حروف اول نام ندا نشان می‌دهد. الیاس برای صبح روز بعد جلسهٔ بررسی حساب‌ها تعیین کرده بود."],
+    ["یادداشت پاره‌شده","در سطل کاغذخردکن، تکه‌های یادداشتی از الیاس پیدا شده: «ندا، اصل اسناد انتقال‌ها را فردا به جلسه بیاور.» این یادداشت با زمان جلسه و دفتر حساب‌ها مطابقت دارد."]
+  ];
+
+  let opened = new Set();
+
+  function showMenu() {
+    menu.style.display = "block";
+    intro.classList.add("hidden");
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("deduction").classList.add("hidden");
+    caseTwo.style.display = "none";
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  document.getElementById("chooseCase1").onclick = function () {
+    menu.style.display = "none";
+    intro.classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  document.getElementById("chooseCase2").onclick = function () {
+    menu.style.display = "none";
+    intro.classList.add("hidden");
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("deduction").classList.add("hidden");
+    caseTwo.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  document.getElementById("backFromCase2").onclick = showMenu;
+
+  const digits = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+
+  clues.forEach((clue,index) => {
+    const card = document.createElement("div");
+    card.className = "c2card";
+    card.innerHTML = `<strong>${digits(index+1)}<br><span style="font-size:12px">ROOT • مدرک</span></strong>
+      <p><b style="color:#62c5ff">${clue[0]}</b><br>${clue[1]}</p>`;
+    card.onclick = function () {
+      if(opened.has(index)) return;
+      opened.add(index);
+      card.classList.add("open");
+      document.getElementById("c2counter").textContent =
+        digits(opened.size)+" از ۹ مدرک بررسی شده";
+      document.getElementById("c2progress").style.width =
+        (opened.size/9*100)+"%";
+      if(opened.size===9) {
+        document.getElementById("c2deduction").style.display = "block";
+        document.getElementById("c2deduction").scrollIntoView({behavior:"smooth"});
+      }
+    };
+    document.getElementById("c2cards").appendChild(card);
+  });
+
+  document.getElementById("c2submit").onclick = function () {
+    const killer = document.getElementById("c2killer").value;
+    const method = document.getElementById("c2method").value;
+    const motive = document.getElementById("c2motive").value;
+    const result = document.getElementById("c2result");
+
+    result.className = "c2result";
+    result.classList.remove("hidden");
+
+    if(!killer || !method || !motive) {
+      result.style.background = "#332407";
+      result.style.color = "#ffe09a";
+      result.textContent = "هر سه پاسخ را انتخاب کن، کارآگاه.";
+      return;
+    }
+
+    if(killer==="neda" && method==="medicine" && motive==="fraud") {
+      result.style.background = "#092d40";
+      result.style.color = "#8cdbff";
+      result.innerHTML = "پروندهٔ ۰۰۲ حل شد! 🕵️‍♀️<br><br>"+
+        "قاتل ندا بود. او داروی شبانهٔ الیاس را دست‌کاری کرد تا پیش از جلسهٔ بررسی حساب‌ها، مانع افشای اختلاسش شود. "+
+        "تماس آخر هم گفت‌وگوی زنده نبود؛ فایل ضبط‌شده‌ای بود که برای ساختن یک زمان‌بندی جعلی پخش شد.<br><br>"+
+        "تبریک، کارآگاه. تو تناقض‌ها را کنار هم گذاشتی!";
+    } else {
+      result.style.background = "#310d12";
+      result.style.color = "#ff9999";
+      result.textContent = "پاسخ درست نیست. به ارتباط میان جعبه دارو، گزارش قفل، تماس ضبط‌شده و دفتر حساب‌ها دقت کن.";
+    }
+  };
+
+})();
+  </script>
 </body>
 </html>
