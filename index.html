@@ -1656,81 +1656,250 @@ function checkAnswer() {
 <button id="root-language-switch" type="button">EN</button>
 
 <script>
+
+<script>
 (function () {
   const STORAGE_KEY = "rootLanguage";
+  const CACHE_KEY = "rootTranslationCache";
 
-  window.ROOT_TRANSLATIONS = window.ROOT_TRANSLATIONS || {
-    fa: {},
-    en: {}
-  };
+  let lang = localStorage.getItem(STORAGE_KEY) || "fa";
+  let cache = {};
 
-  let currentLanguage =
-    localStorage.getItem(STORAGE_KEY) || "fa";
+  try {
+    cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+  } catch (_) {}
 
-  window.rootT = function (key, fallback = "") {
-    const translations = window.ROOT_TRANSLATIONS;
-    return translations[currentLanguage]?.[key]
-      ?? translations.fa?.[key]
-      ?? fallback
-      ?? key;
-  };
+  const originals = new WeakMap();
+  const translated = new WeakMap();
+  const pending = new Map();
 
-  window.rootRegisterTranslations = function (data) {
-    for (const language of ["fa", "en"]) {
-      Object.assign(
-        window.ROOT_TRANSLATIONS[language],
-        data[language] || {}
+  const ignored = new Set([
+    "SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA",
+    "CODE", "PRE"
+  ]);
+
+  function saveCache() {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {}
+  }
+
+  async function translate(text) {
+    const source = text.trim();
+    if (!source || !/[\u0600-\u06FF]/.test(source)) return text;
+
+    if (cache[source]) return text.replace(source, cache[source]);
+    if (pending.has(source)) return pending.get(source);
+
+    const job = (async () => {
+      const url = "https://translate.googleapis.com/translate_a/single?" +
+        new URLSearchParams({
+          client: "gtx",
+          sl: "fa",
+          tl: "en",
+          dt: "t",
+          q: source
+        });
+
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Translation unavailable");
+
+      const data = await response.json();
+      const result = data[0].map(part => part[0] || "").join("");
+
+      cache[source] = result;
+      saveCache();
+      return result;
+    })();
+
+    pending.set(source, job);
+
+    try {
+      return await job;
+    } finally {
+      pending.delete(source);
+    }
+  }
+
+  async function processText(node) {
+    if (!node || !node.isConnected) return;
+
+    if (!originals.has(node)) {
+      originals.set(node, node.nodeValue);
+    }
+
+    const original = originals.get(node);
+
+    if (lang === "fa") {
+      node.nodeValue = original;
+      return;
+    }
+
+    if (!/[\u0600-\u06FF]/.test(original)) return;
+
+    try {
+      const result = await translate(original);
+      if (node.isConnected && lang === "en") {
+        node.nodeValue = result;
+        translated.set(node, result);
+      }
+    } catch (error) {
+      console.warn("ROOT translation error:", error);
+    }
+  }
+
+  async function processElement(root) {
+    if (!root) return;
+
+    const elements = [];
+
+    if (root.nodeType === 1) elements.push(root);
+
+    if (root.querySelectorAll) {
+      elements.push(...root.querySelectorAll("*"));
+    }
+
+    const jobs = [];
+
+    for (const el of elements) {
+      if (ignored.has(el.tagName)) continue;
+      if (el.id === "root-language-switch") continue;
+
+      for (const attr of ["placeholder", "title", "aria-label", "alt"]) {
+        if (!el.hasAttribute(attr)) continue;
+
+        const key = attr + ":" + el.getAttribute(attr);
+
+        if (!el.dataset["rootOriginal" + attr]) {
+          el.dataset["rootOriginal" + attr] = el.getAttribute(attr);
+        }
+
+        const original = el.dataset["rootOriginal" + attr];
+
+        if (lang === "fa") {
+          el.setAttribute(attr, original);
+        } else if (/[\u0600-\u06FF]/.test(original)) {
+          jobs.push(
+            translate(original).then(result => {
+              if (lang === "en" && el.isConnected) {
+                el.setAttribute(attr, result);
+              }
+            }).catch(console.warn)
+          );
+        }
+      }
+    }
+
+    const walker = document.createTreeWalker(
+      root,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          let parent = node.parentElement;
+          while (parent && parent !== root.parentElement) {
+            if (ignored.has(parent.tagName)) return NodeFilter.FILTER_REJECT;
+            if (parent.id === "root-language-switch") return NodeFilter.FILTER_REJECT;
+            parent = parent.parentElement;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      }
+    );
+
+    let node;
+    while ((node = walker.nextNode())) {
+      jobs.push(processText(node));
+    }
+
+    await Promise.all(jobs);
+  }
+
+  let observer;
+
+  async function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    document.body.dir = lang === "fa" ? "rtl" : "ltr";
+
+    const button = document.getElementById("root-language-switch");
+    if (button) button.textContent = lang === "fa" ? "EN" : "FA";
+
+    if (observer) observer.disconnect();
+
+    if (lang === "fa") {
+      document.querySelectorAll("*").forEach(el => {
+        if (ignored.has(el.tagName)) return;
+
+        for (const attr of ["placeholder", "title", "aria-label", "alt"]) {
+          const key = "rootOriginal" + attr;
+          if (el.dataset && el.dataset[key]) {
+            el.setAttribute(attr, el.dataset[key]);
+          }
+        }
+      });
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT
       );
+
+      let node;
+      while ((node = walker.nextNode())) {
+        if (originals.has(node)) {
+          node.nodeValue = originals.get(node);
+        }
+      }
+    } else {
+      await processElement(document.body);
     }
-    window.rootApplyLanguage();
-  };
 
-  window.rootApplyLanguage = function () {
-    document.documentElement.lang = currentLanguage;
-    document.documentElement.dir =
-      currentLanguage === "fa" ? "rtl" : "ltr";
+    observer = new MutationObserver(records => {
+      if (lang !== "en") return;
 
-    document.body.dir =
-      currentLanguage === "fa" ? "rtl" : "ltr";
-
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const key = el.dataset.i18n;
-      el.textContent = window.rootT(key, el.textContent);
+      for (const record of records) {
+        if (record.type === "childList") {
+          record.addedNodes.forEach(node => {
+            if (node.nodeType === 1) processElement(node);
+            else if (node.nodeType === 3) processText(node);
+          });
+        } else if (record.type === "characterData") {
+          processText(record.target);
+        }
+      }
     });
 
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-      const key = el.dataset.i18nPlaceholder;
-      el.placeholder = window.rootT(key, el.placeholder);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true
     });
-
-    const button =
-      document.getElementById("root-language-switch");
-
-    if (button) {
-      button.textContent =
-        currentLanguage === "fa" ? "EN" : "FA";
-    }
 
     window.dispatchEvent(new CustomEvent("rootLanguageChanged", {
-      detail: { language: currentLanguage }
+      detail: { language: lang }
     }));
-  };
+  }
 
   window.rootSetLanguage = function (language) {
     if (!["fa", "en"].includes(language)) return;
-    currentLanguage = language;
-    localStorage.setItem(STORAGE_KEY, language);
-    window.rootApplyLanguage();
+
+    lang = language;
+    localStorage.setItem(STORAGE_KEY, lang);
+    applyLanguage();
   };
 
+  window.rootT = function (key, fallback = "") {
+    return fallback || key;
+  };
+
+  window.rootRegisterTranslations = function () {};
+
   document.getElementById("root-language-switch")
-    .addEventListener("click", function () {
-      window.rootSetLanguage(
-        currentLanguage === "fa" ? "en" : "fa"
-      );
+    .addEventListener("click", () => {
+      window.rootSetLanguage(lang === "fa" ? "en" : "fa");
     });
 
-  window.rootApplyLanguage();
+  applyLanguage();
 })();
 </script>
 
