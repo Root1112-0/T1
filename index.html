@@ -1646,7 +1646,9 @@ function refreshCaseLocks() {
 
       const correct = killer === "lucy" && weapon === "cyanide";
       window.ROOT_RECORD_ANSWER(correct);
-    };if (correct) saveUnlockedCase(2);
+
+      if (correct) saveUnlockedCase(2);
+    };
   }
 
   // اتصال پاسخ‌های پرونده دوم
