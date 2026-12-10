@@ -1653,42 +1653,84 @@ function checkAnswer() {
   }
 </style>
 
-<button id="root-language-switch" type="button">
-  EN
-</button>
+<button id="root-language-switch" type="button">EN</button>
 
 <script>
 (function () {
-  const button = document.getElementById("root-language-switch");
+  const STORAGE_KEY = "rootLanguage";
 
-  if (!button) return;
+  window.ROOT_TRANSLATIONS = window.ROOT_TRANSLATIONS || {
+    fa: {},
+    en: {}
+  };
 
   let currentLanguage =
-    localStorage.getItem("rootLanguage") || "fa";
+    localStorage.getItem(STORAGE_KEY) || "fa";
 
-  function applyLanguage(language) {
-    currentLanguage = language;
+  window.rootT = function (key, fallback = "") {
+    const translations = window.ROOT_TRANSLATIONS;
+    return translations[currentLanguage]?.[key]
+      ?? translations.fa?.[key]
+      ?? fallback
+      ?? key;
+  };
 
-    document.documentElement.lang = language;
+  window.rootRegisterTranslations = function (data) {
+    for (const language of ["fa", "en"]) {
+      Object.assign(
+        window.ROOT_TRANSLATIONS[language],
+        data[language] || {}
+      );
+    }
+    window.rootApplyLanguage();
+  };
+
+  window.rootApplyLanguage = function () {
+    document.documentElement.lang = currentLanguage;
     document.documentElement.dir =
-      language === "fa" ? "rtl" : "ltr";
+      currentLanguage === "fa" ? "rtl" : "ltr";
 
     document.body.dir =
-      language === "fa" ? "rtl" : "ltr";
+      currentLanguage === "fa" ? "rtl" : "ltr";
 
-    button.textContent =
-      language === "fa" ? "EN" : "FA";
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const key = el.dataset.i18n;
+      el.textContent = window.rootT(key, el.textContent);
+    });
 
-    localStorage.setItem("rootLanguage", language);
-  }
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const key = el.dataset.i18nPlaceholder;
+      el.placeholder = window.rootT(key, el.placeholder);
+    });
 
-  button.addEventListener("click", function () {
-    applyLanguage(
-      currentLanguage === "fa" ? "en" : "fa"
-    );
-  });
+    const button =
+      document.getElementById("root-language-switch");
 
-  applyLanguage(currentLanguage);
+    if (button) {
+      button.textContent =
+        currentLanguage === "fa" ? "EN" : "FA";
+    }
+
+    window.dispatchEvent(new CustomEvent("rootLanguageChanged", {
+      detail: { language: currentLanguage }
+    }));
+  };
+
+  window.rootSetLanguage = function (language) {
+    if (!["fa", "en"].includes(language)) return;
+    currentLanguage = language;
+    localStorage.setItem(STORAGE_KEY, language);
+    window.rootApplyLanguage();
+  };
+
+  document.getElementById("root-language-switch")
+    .addEventListener("click", function () {
+      window.rootSetLanguage(
+        currentLanguage === "fa" ? "en" : "fa"
+      );
+    });
+
+  window.rootApplyLanguage();
 })();
 </script>
 
