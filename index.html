@@ -1321,6 +1321,7 @@ function checkAnswer() {
 
     const menu = $("caseMenu");
     if (menu) menu.style.display = "block";
+    refreshCaseLocks();
 
     window.scrollTo({top:0,behavior:"smooth"});
   }
