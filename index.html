@@ -1393,7 +1393,46 @@ async function saveUnlockedCase(nextCase) {
 
   refreshCaseLocks();
 }
+// ثبت پاسخ هر پرونده فقط برای اولین بار
+async function recordCaseAnswerOnce(caseNumber, correct, nextCase) {
+  const { data: { user }, error: userError } = await db.auth.getUser();
 
+  if (userError || !user) return;
+
+  const { data, error } = await db
+    .from("root_case_progress")
+    .select("completed_cases")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error("خطا در بررسی پرونده:", error);
+    return;
+  }
+
+  const completed = data.completed_cases || [];
+
+  if (!completed.includes(caseNumber)) {
+    const { error: updateError } = await db
+      .from("root_case_progress")
+      .update({
+        completed_cases: [...completed, caseNumber],
+        updated_at: new Date().toISOString()
+      })
+      .eq("user_id", user.id);
+
+    if (updateError) {
+      console.error("خطا در ثبت پرونده:", updateError);
+      return;
+    }
+
+    window.ROOT_RECORD_ANSWER(correct);
+  }
+
+  if (correct && nextCase) {
+    await saveUnlockedCase(nextCase);
+  }
+  }
 function refreshCaseLocks() {
   const case1 = document.getElementById("chooseCase1");
   const case2 = document.getElementById("chooseCase2");
