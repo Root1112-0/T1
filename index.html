@@ -1631,5 +1631,66 @@ function checkAnswer() {
 })();
 </script>
 
+<style>
+  #root-language-switch {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 99999;
+    padding: 10px 16px;
+    border: 1px solid #55ddee;
+    border-radius: 12px;
+    background: #101d2b;
+    color: #55ddee;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 14px #0006;
+  }
+
+  #root-language-switch:hover {
+    background: #193449;
+  }
+</style>
+
+<button id="root-language-switch" type="button">
+  EN
+</button>
+
+<script>
+(function () {
+  const button = document.getElementById("root-language-switch");
+
+  if (!button) return;
+
+  let currentLanguage =
+    localStorage.getItem("rootLanguage") || "fa";
+
+  function applyLanguage(language) {
+    currentLanguage = language;
+
+    document.documentElement.lang = language;
+    document.documentElement.dir =
+      language === "fa" ? "rtl" : "ltr";
+
+    document.body.dir =
+      language === "fa" ? "rtl" : "ltr";
+
+    button.textContent =
+      language === "fa" ? "EN" : "FA";
+
+    localStorage.setItem("rootLanguage", language);
+  }
+
+  button.addEventListener("click", function () {
+    applyLanguage(
+      currentLanguage === "fa" ? "en" : "fa"
+    );
+  });
+
+  applyLanguage(currentLanguage);
+})();
+</script>
+
 </body>
 </html>
