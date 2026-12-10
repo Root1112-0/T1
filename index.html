@@ -1301,22 +1301,20 @@ function checkAnswer() {
       .join("");
 
     return "u" + hash + "@root-game.com";
-  }
-
+  
   function hideAllScreens() {
-    [
-      "intro",
-      "game",
-      "deduction",
-      "caseMenu",
-      "caseTwo",
-      "caseThree",
-      "rootMembers"
-    ].forEach(id => {
+    ["intro", "game", "deduction"].forEach(id => {
+      const el = $(id);
+      if (el) el.classList.add("hidden");
+    });
+
+    ["caseMenu", "caseTwo", "caseThree", "rootMembers"].forEach(id => {
       const el = $(id);
       if (el) el.style.display = "none";
     });
   }
+
+  
 
   function showMenu() {
     hideAllScreens();
