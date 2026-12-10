@@ -1324,7 +1324,98 @@ function checkAnswer() {
 
     window.scrollTo({top:0,behavior:"smooth"});
   }
+// مدیریت باز شدن مرحله‌ای پرونده‌ها برای هر کاربر
+let unlockedCase = 1;
 
+async function loadCaseProgress() {
+  const { data: { user }, error: userError } = await db.auth.getUser();
+
+  if (userError || !user) {
+    console.error("خطا در شناسایی کاربر:", userError);
+    return;
+  }
+
+  const { data, error } = await db
+    .from("root_case_progress")
+    .select("unlocked_case")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("خطا در دریافت پیشرفت:", error);
+    return;
+  }
+
+  if (data) {
+    unlockedCase = data.unlocked_case;
+  } else {
+    const { error: insertError } = await db
+      .from("root_case_progress")
+      .insert({
+        user_id: user.id,
+        unlocked_case: 1
+      });
+
+    if (insertError) {
+      console.error("خطا در ذخیره پیشرفت اولیه:", insertError);
+      return;
+    }
+
+    unlockedCase = 1;
+  }
+
+  refreshCaseLocks();
+}
+
+async function saveUnlockedCase(nextCase) {
+  const { data: { user }, error } = await db.auth.getUser();
+
+  if (error || !user) return;
+
+  unlockedCase = Math.max(unlockedCase, nextCase);
+
+  const { error: saveError } = await db
+    .from("root_case_progress")
+    .upsert({
+      user_id: user.id,
+      unlocked_case: unlockedCase,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "user_id"
+    });
+
+  if (saveError) {
+    console.error("خطا در ذخیره باز شدن پرونده:", saveError);
+    return;
+  }
+
+  refreshCaseLocks();
+}
+
+function refreshCaseLocks() {
+  const case1 = document.getElementById("chooseCase1");
+  const case2 = document.getElementById("chooseCase2");
+  const case3 = document.getElementById("chooseCase3");
+
+  if (case1) {
+    case1.disabled = false;
+    case1.textContent = "🔓 پرونده ۰۰۱";
+  }
+
+  if (case2) {
+    case2.disabled = unlockedCase < 2;
+    case2.textContent = unlockedCase >= 2
+      ? "🔓 پرونده ۰۰۲"
+      : "🔒 پرونده ۰۰۲";
+  }
+
+  if (case3) {
+    case3.disabled = unlockedCase < 3;
+    case3.textContent = unlockedCase >= 3
+      ? "🔓 پرونده ۰۰۳"
+      : "🔒 پرونده ۰۰۳";
+  }
+  }
   // ورود به بازی بعد از احراز هویت
   async function enterGame(username) {
     authBox.style.display = "none";
