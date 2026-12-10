@@ -1152,5 +1152,486 @@ function checkAnswer() {
 })();
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  const SUPABASE_URL = "https://bxacindxvqcmryzurakq.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_XN1mb-Lgc7G4a6brErqNhw_YKsqr_-i";
+
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const main = document.querySelector("main");
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #rootAuth,#rootMembers {
+      direction:rtl;
+      margin:20px auto;
+      padding:22px;
+      background:#101010;
+      border:1px solid #770000;
+      border-radius:9px;
+      color:#eee;
+      text-align:center;
+    }
+    #rootAuth input {
+      display:block;
+      width:100%;
+      box-sizing:border-box;
+      margin:12px 0;
+      padding:13px;
+      background:#171717;
+      border:1px solid #650000;
+      border-radius:5px;
+      color:white;
+      font-family:inherit;
+      font-size:15px;
+    }
+    #rootAuth button,#rootMembers button,#rootAccountBar button {
+      margin:6px;
+      padding:11px 17px;
+      border-radius:5px;
+      cursor:pointer;
+      font-family:inherit;
+    }
+    #rootAuth button {
+      background:#b90000;
+      color:white;
+      border:1px solid #ff3030;
+    }
+    #rootAuth .rootSecondary {
+      background:#222;
+      border:1px solid #777;
+    }
+    #rootMessage {
+      margin-top:14px;
+      color:#ffcc80;
+      line-height:2;
+      font-size:13px;
+    }
+    #rootAccountBar {
+      text-align:center;
+      padding:12px;
+      margin:15px 0;
+      color:#ddd;
+      background:#101010;
+      border:1px solid #444;
+      border-radius:7px;
+    }
+    #rootAccountBar button {
+      background:#252525;
+      color:white;
+      border:1px solid #777;
+    }
+    #rootMembers {
+      display:none;
+    }
+    #rootMembers h2 {
+      color:#e00000;
+    }
+    .rootMember {
+      background:#1b1b1b;
+      border:1px solid #444;
+      border-radius:6px;
+      padding:13px;
+      margin:10px 0;
+      text-align:right;
+      line-height:2;
+    }
+    .rootMember strong {
+      color:#ff5555;
+    }
+    .rootBack {
+      background:#292929;
+      color:white;
+      border:1px solid #777;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const authBox = document.createElement("section");
+  authBox.id = "rootAuth";
+  authBox.innerHTML = `
+    <h2 style="color:#e00000">ورود به دنیای ROOT</h2>
+    <p style="color:#aaa;line-height:2">
+      برای ورود یا ساخت حساب، نام کاربری و رمز عبورت را وارد کن.
+    </p>
+    <input id="rootUsername"
+      placeholder="نام کاربری"
+      autocomplete="username">
+    <input id="rootPassword"
+      type="password"
+      placeholder="رمز عبور"
+      autocomplete="current-password">
+    <button id="rootLogin">ورود به حساب</button>
+    <button id="rootRegister" class="rootSecondary">ساخت حساب جدید</button>
+    <div id="rootMessage"></div>
+  `;
+
+  const accountBar = document.createElement("div");
+  accountBar.id = "rootAccountBar";
+  accountBar.style.display = "none";
+
+  const membersBox = document.createElement("section");
+  membersBox.id = "rootMembers";
+  membersBox.innerHTML = `
+    <h2>فهرست اعضای ROOT</h2>
+    <p style="color:#aaa">آمار پاسخ‌های ثبت‌شده اعضا</p>
+    <div id="rootMemberList">در حال بارگذاری...</div>
+    <button class="rootBack" id="rootBackMenu">
+      بازگشت به منوی پرونده‌ها
+    </button>
+  `;
+
+  main.insertBefore(authBox, main.firstChild);
+  authBox.after(accountBar);
+  accountBar.after(membersBox);
+
+  const $ = id => document.getElementById(id);
+  const message = text => $("rootMessage").textContent = text;
+
+  // ساخت ایمیل داخلی از نام کاربری؛ ایمیل واقعی لازم نیست.
+  async function usernameEmail(username) {
+    const normalized = username.trim().toLowerCase();
+    const hashBuffer = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(normalized)
+    );
+    const hash = [...new Uint8Array(hashBuffer)]
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    return "u" + hash + "@root-game.com";
+  }
+
+  function hideAllScreens() {
+    [
+      "intro",
+      "game",
+      "deduction",
+      "caseMenu",
+      "caseTwo",
+      "caseThree",
+      "rootMembers"
+    ].forEach(id => {
+      const el = $(id);
+      if (el) el.style.display = "none";
+    });
+  }
+
+  function showMenu() {
+    hideAllScreens();
+
+    const menu = $("caseMenu");
+    if (menu) menu.style.display = "block";
+
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+
+  // ورود به بازی بعد از احراز هویت
+  function enterGame(username) {
+    authBox.style.display = "none";
+    membersBox.style.display = "none";
+    accountBar.style.display = "block";
+    accountBar.innerHTML = "";
+
+    const welcome = document.createElement("span");
+    welcome.textContent = "خوش آمدی، " + username;
+
+    const membersButton = document.createElement("button");
+    membersButton.textContent = "اعضا و آمار";
+    membersButton.onclick = showMembers;
+
+    const logoutButton = document.createElement("button");
+    logoutButton.textContent = "خروج از حساب";
+    logoutButton.onclick = async function () {
+      const {error} = await db.auth.signOut();
+      if (error) {
+        alert("خروج انجام نشد: " + error.message);
+        return;
+      }
+      location.reload();
+    };
+
+    accountBar.append(welcome, membersButton, logoutButton);
+    showMenu();
+  }
+
+  // ثبت‌نام
+  async function register() {
+    const username = $("rootUsername").value.trim();
+    const password = $("rootPassword").value;
+
+    if (username.length < 3 || username.length > 24) {
+      message("نام کاربری باید بین ۳ تا ۲۴ کاراکتر باشد.");
+      return;
+    }
+
+    if (!password || password.length < 6) {
+      message("رمز عبور باید حداقل ۶ کاراکتر باشد.");
+      return;
+    }
+
+    message("در حال ساخت حساب...");
+
+    try {
+      const email = await usernameEmail(username);
+
+      const {data,error} = await db.auth.signUp({
+        email:email,
+        password:password
+      });
+
+      if (error) {
+        message("خطا در ثبت‌نام: " + error.message);
+        return;
+      }
+
+      if (!data.user || !data.session) {
+        message(
+          "حساب ساخته شد، اما ورود خودکار انجام نشد. " +
+          "تنظیم تأیید ایمیل Supabase را بررسی کن."
+        );
+        return;
+      }
+
+      const {error:profileError} = await db
+        .from("profiles")
+        .insert({
+          id:data.user.id,
+          username:username,
+          correct_answers:0,
+          wrong_answers:0
+        });
+
+      if (profileError) {
+        await db.auth.signOut();
+
+        if (profileError.code === "23505") {
+          message("این نام کاربری قبلاً انتخاب شده است.");
+        } else {
+          message("خطا در ساخت پروفایل: " + profileError.message);
+        }
+        return;
+      }
+
+      enterGame(username);
+
+    } catch (error) {
+      message("خطا در اتصال: " + error.message);
+    }
+  }
+
+  // ورود
+  async function login() {
+    const username = $("rootUsername").value.trim();
+    const password = $("rootPassword").value;
+
+    if (!username || !password) {
+      message("نام کاربری و رمز عبور را وارد کن.");
+      return;
+    }
+
+    message("در حال ورود...");
+
+    try {
+      const email = await usernameEmail(username);
+
+      const {data,error} = await db.auth.signInWithPassword({
+        email:email,
+        password:password
+      });
+
+      if (error) {
+        message("نام کاربری یا رمز عبور اشتباه است.");
+        return;
+      }
+
+      const {data:profile,error:profileError} = await db
+        .from("profiles")
+        .select("username")
+        .eq("id",data.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        message("پروفایل حساب پیدا نشد.");
+        return;
+      }
+
+      enterGame(profile.username);
+
+    } catch (error) {
+      message("خطا در اتصال: " + error.message);
+    }
+  }
+
+  // نمایش اعضا و آمار
+  async function showMembers() {
+    hideAllScreens();
+
+    membersBox.style.display = "block";
+
+    const list = $("rootMemberList");
+    list.textContent = "در حال دریافت فهرست اعضا...";
+
+    const {data,error} = await db
+      .from("profiles")
+      .select("username,correct_answers,wrong_answers")
+      .order("created_at",{ascending:true});
+
+    if (error) {
+      list.textContent = "خطا در دریافت اعضا: " + error.message;
+      return;
+    }
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      list.textContent = "هنوز عضوی ثبت‌نام نکرده است.";
+      return;
+    }
+
+    data.forEach(member => {
+      const item = document.createElement("div");
+      item.className = "rootMember";
+
+      const name = document.createElement("strong");
+      name.textContent = member.username;
+
+      const stats = document.createElement("div");
+      stats.textContent =
+        "پاسخ درست: " + member.correct_answers +
+        " | پاسخ غلط: " + member.wrong_answers;
+
+      item.append(name,stats);
+      list.appendChild(item);
+    });
+  }
+
+  $("rootRegister").onclick = register;
+  $("rootLogin").onclick = login;
+  $("rootBackMenu").onclick = showMenu;
+
+  // دکمه بازگشت برای پرونده اول
+  function addCaseOneBackButton(section) {
+    if (!section) return;
+
+    const button = document.createElement("button");
+    button.className = "rootBack";
+    button.textContent = "بازگشت به انتخاب پرونده‌ها";
+    button.style.margin = "15px auto";
+    button.style.display = "block";
+    button.onclick = showMenu;
+
+    section.appendChild(button);
+  }
+
+  addCaseOneBackButton($("intro"));
+  addCaseOneBackButton($("game"));
+  addCaseOneBackButton($("deduction"));
+
+  // ثبت آمار پاسخ‌ها در Supabase
+  window.ROOT_RECORD_ANSWER = async function(isCorrect) {
+    const {error} = await db.rpc("record_answer", {
+      is_correct:Boolean(isCorrect)
+    });
+
+    if (error) {
+      console.error("خطا در ثبت آمار:",error.message);
+    }
+  };
+
+  // اتصال پاسخ‌های پرونده اول
+  const originalCheckAnswer = window.checkAnswer;
+
+  if (typeof originalCheckAnswer === "function") {
+    window.checkAnswer = function() {
+      const killer = $("killer").value;
+      const weapon = $("weapon").value;
+
+      originalCheckAnswer();
+
+      if (!killer || !weapon) return;
+
+      const correct = killer === "lucy" && weapon === "cyanide";
+      window.ROOT_RECORD_ANSWER(correct);
+    };
+  }
+
+  // اتصال پاسخ‌های پرونده دوم
+  const c2submit = $("c2submit");
+
+  if (c2submit) {
+    c2submit.addEventListener("click",function() {
+      const killer = $("c2killer").value;
+      const method = $("c2method").value;
+      const motive = $("c2motive").value;
+
+      if (!killer || !method || !motive) return;
+
+      const correct =
+        killer === "neda" &&
+        method === "medicine" &&
+        motive === "fraud";
+
+      window.ROOT_RECORD_ANSWER(correct);
+    });
+  }
+
+  // اتصال پاسخ‌های پرونده سوم
+  const c3submit = $("c3submit");
+
+  if (c3submit) {
+    c3submit.addEventListener("click",function() {
+      const killer = $("c3killer").value;
+      const weapon = $("c3weapon").value;
+      const escape = $("c3escape").value;
+
+      if (!killer || !weapon || !escape) return;
+
+      const correct =
+        killer === "aram" &&
+        weapon === "rope" &&
+        escape === "secret";
+
+      window.ROOT_RECORD_ANSWER(correct);
+    });
+  }
+
+  // بررسی نشست ذخیره‌شده و ورود خودکار
+  async function start() {
+    hideAllScreens();
+    accountBar.style.display = "none";
+    authBox.style.display = "block";
+
+    const {data,error} = await db.auth.getSession();
+
+    if (error) {
+      message("خطا در بررسی حساب: " + error.message);
+      return;
+    }
+
+    if (data.session) {
+      const {data:profile,error:profileError} = await db
+        .from("profiles")
+        .select("username")
+        .eq("id",data.session.user.id)
+        .single();
+
+      if (!profileError && profile) {
+        enterGame(profile.username);
+        return;
+      }
+
+      await db.auth.signOut();
+    }
+
+    authBox.style.display = "block";
+  }
+
+  start();
+
+})();
+</script>
+
 </body>
 </html>
