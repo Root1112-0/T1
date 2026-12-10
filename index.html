@@ -682,5 +682,475 @@ function checkAnswer() {
 
 })();
   </script>
+  
+<script>
+(function () {
+  const menu = document.getElementById("caseMenu");
+  const main = document.querySelector("main");
+
+  if (!menu || !main) return;
+
+  // دکمه ورود به پرونده سوم
+  const caseButton = document.createElement("button");
+  caseButton.className = "primary";
+  caseButton.textContent = "پرونده ۰۰۳ | سایه‌های عمارت بلک‌وود";
+  caseButton.style.background = "#49306e";
+  caseButton.style.borderColor = "#a77be0";
+  menu.appendChild(caseButton);
+
+  // ظاهر پرونده سوم
+  const style = document.createElement("style");
+  style.textContent = `
+    #caseThree {
+      display:none;
+      margin:25px 0;
+      padding:18px;
+      background:#100c18;
+      border:1px solid #76509c;
+      border-radius:9px;
+    }
+    #caseThree h2 {
+      color:#c49aff;
+      text-align:center;
+    }
+    #caseThree .c3intro {
+      color:#c4b8d5;
+      line-height:2.2;
+      text-align:center;
+      font-size:13px;
+    }
+    #caseThree .c3cards {
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-top:22px;
+    }
+    #caseThree .c3card {
+      min-width:0;
+      min-height:175px;
+      padding:10px;
+      background:#191323;
+      border:1px solid #49345f;
+      border-radius:8px;
+      cursor:pointer;
+      text-align:center;
+    }
+    #caseThree .c3number {
+      color:#c49aff;
+      font-size:23px;
+      font-weight:bold;
+    }
+    #caseThree .c3type {
+      color:#d5c3eb;
+      font-size:12px;
+      margin:8px 0;
+    }
+    #caseThree .c3detail {
+      display:none;
+      color:#e4ddec;
+      font-size:12px;
+      line-height:2;
+      text-align:right;
+      margin-top:10px;
+    }
+    #caseThree .c3card.open .c3detail {
+      display:block;
+    }
+    #caseThree .c3photo {
+      width:100%;
+      height:125px;
+      object-fit:cover;
+      border-radius:5px;
+      margin-top:8px;
+      border:1px solid #76509c;
+    }
+    #caseThree .c3zoom {
+      display:block;
+      width:100%;
+      margin-top:7px;
+      padding:7px;
+      background:#38264c;
+      color:#eee;
+      border:1px solid #9270b5;
+      border-radius:5px;
+      cursor:pointer;
+    }
+    #caseThree .c3field {
+      text-align:right;
+      margin:20px 0;
+    }
+    #caseThree label {
+      display:block;
+      color:#e0d1f1;
+      margin-bottom:8px;
+    }
+    #caseThree select {
+      border-color:#76509c;
+    }
+    #caseThree .c3result {
+      padding:15px;
+      margin-top:18px;
+      line-height:2.2;
+      border-radius:6px;
+    }
+    #caseThree .c3back {
+      background:#38264c;
+      border:1px solid #9270b5;
+      color:white;
+      padding:11px 20px;
+      border-radius:5px;
+      margin:18px;
+    }
+    #c3zoomOverlay {
+      display:none;
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:#000e;
+      align-items:center;
+      justify-content:center;
+      padding:15px;
+    }
+    #c3zoomOverlay.show {
+      display:flex;
+    }
+    #c3zoomOverlay img {
+      max-width:100%;
+      max-height:80vh;
+      object-fit:contain;
+      border:2px solid #a77be0;
+      border-radius:7px;
+    }
+    #c3zoomClose {
+      position:absolute;
+      top:20px;
+      left:20px;
+      background:#7c1d9a;
+      color:white;
+      border:0;
+      padding:12px 18px;
+      border-radius:6px;
+      font-size:16px;
+    }
+    @media(max-width:600px) {
+      #caseThree {padding:10px}
+      #caseThree .c3cards {gap:6px}
+      #caseThree .c3card {padding:7px;min-height:145px}
+      #caseThree .c3photo {height:95px}
+      #caseThree .c3detail {font-size:10px}
+    }
+  `;
+  document.head.appendChild(style);
+
+  const section = document.createElement("section");
+  section.id = "caseThree";
+
+  section.innerHTML = `
+    <h2>پرونده شماره ۰۰۳</h2>
+    <h2>سایه‌های عمارت بلک‌وود</h2>
+
+    <p class="c3intro">
+      پروفسور کاوه، استاد مشهور تاریخ، در اتاق کار خصوصی خود
+      در طبقه دوم عمارت متروکه بلک‌وود مرده پیدا شده است.
+      درِ اتاق از داخل قفل بوده و هیچ‌کس نمی‌داند قاتل چگونه
+      وارد شده و چطور فرار کرده است.
+      چهار مظنون وجود دارند و سی مدرک در انتظار توست.
+      تمام شواهد را بررسی کن و حقیقت را کشف کن.
+    </p>
+
+    <div style="text-align:center;color:#c49aff" id="c3counter">
+      ۰ از ۳۰ مدرک بررسی شده
+    </div>
+
+    <div class="progress" style="background:#30243c">
+      <div id="c3progress" class="progress-fill"
+           style="background:#a77be0"></div>
+    </div>
+
+    <p class="c3intro">
+      برای بازکردن هر مدرک روی کارت بزن.
+      برای بزرگ‌نمایی عکس‌ها از دکمه ذره‌بین استفاده کن.
+    </p>
+
+    <div class="c3cards" id="c3cards"></div>
+
+    <div id="c3deduction" style="display:none;margin-top:35px">
+      <h2>مرحله نهایی: کشف حقیقت</h2>
+      <p class="c3intro">
+        حالا که تمام سی مدرک را بررسی کردی،
+        باید قاتل، سلاح قتل و مسیر فرار را مشخص کنی.
+      </p>
+
+      <div class="c3field">
+        <label for="c3killer">قاتل چه کسی است؟</label>
+        <select id="c3killer">
+          <option value="">انتخاب مظنون...</option>
+          <option value="maryam">مریم، همسر پروفسور</option>
+          <option value="kian">کیان، پسر پروفسور</option>
+          <option value="aram">آرام، شریک تجاری</option>
+          <option value="farhad">فرهاد، وکیل خانواده</option>
+        </select>
+      </div>
+
+      <div class="c3field">
+        <label for="c3weapon">سلاح اصلی قتل چه بوده است؟</label>
+        <select id="c3weapon">
+          <option value="">انتخاب سلاح...</option>
+          <option value="rope">طناب ابریشمی قرمز</option>
+          <option value="knife">چاقوی نامه‌بازکن</option>
+          <option value="gun">اسلحه کمری</option>
+          <option value="poison">سم داخل ویسکی</option>
+        </select>
+      </div>
+
+      <div class="c3field">
+        <label for="c3escape">قاتل از چه مسیری فرار کرد؟</label>
+        <select id="c3escape">
+          <option value="">انتخاب مسیر...</option>
+          <option value="secret">در مخفی کتابخانه و پنجره کتابخانه</option>
+          <option value="door">در اصلی اتاق کار</option>
+          <option value="roof">پنجره اتاق کار و پشت‌بام</option>
+          <option value="stairs">راه‌پله اصلی عمارت</option>
+        </select>
+      </div>
+
+      <button class="primary" id="c3submit"
+        style="background:#49306e;border-color:#a77be0">
+        ثبت نتیجه تحقیقات
+      </button>
+
+      <div id="c3result" class="hidden c3result"></div>
+    </div>
+
+    <div style="text-align:center">
+      <button class="c3back" id="c3back">
+        بازگشت به انتخاب پرونده‌ها
+      </button>
+    </div>
+  `;
+
+  main.appendChild(section);
+
+  // پنجره بزرگ‌نمایی تصاویر
+  const overlay = document.createElement("div");
+  overlay.id = "c3zoomOverlay";
+  overlay.innerHTML = `
+    <button id="c3zoomClose">✕ بستن</button>
+    <img id="c3zoomImage" src="" alt="بزرگ‌نمایی مدرک">
+  `;
+  document.body.appendChild(overlay);
+
+  const closeZoom = () => overlay.classList.remove("show");
+
+  document.getElementById("c3zoomClose").onclick = closeZoom;
+  overlay.onclick = function(e) {
+    if(e.target === overlay) closeZoom();
+  };
+
+  // تصاویر پرونده سوم
+  const clues = [
+    {
+      type:"عکس صحنه جرم",
+      title:"اتاق کار پروفسور",
+      desc:"اتاق کار در طبقه دوم عمارت تاریک است. پروفسور روی صندلی چرمی خود افتاده. شومینه روشن است. پنجره اتاق کار بسته است، اما پرده‌ها تکان خورده‌اند. خرده‌شیشه‌هایی روی زمین دیده می‌شود."
+      ,image:"01-ROOM-CRIME-SCENE.png"
+    },
+    {
+      type:"عکس صحنه جرم",
+      title:"جسد پروفسور کاوه",
+      desc:"کاوه روی صندلی افتاده است. آثار باریک و قرمز طناب روی گردن او دیده می‌شود. در لیوان ویسکی مقداری قرص خواب وجود دارد، اما سم کشنده‌ای پیدا نشده است."
+      ,image:"02-PROFESSOR-BODY.png"
+    },
+    {
+      type:"عکس صحنه جرم",
+      title:"دستکش سوخته",
+      desc:"در خاکستر شومینه، بقایای یک دستکش چرمی مردانه و بزرگ پیدا شده است. آزمایش اولیه وجود آثار خون روی آن را تأیید می‌کند."
+      ,image:"03-BURNED-GLOVE.png"
+    },
+    {
+      type:"عکس صحنه جرم",
+      title:"پنجره شکسته کتابخانه",
+      desc:"پنجره کتابخانه شکسته است. رد کفش‌های خیس مردانه با سایز ۴۳ از سمت در مخفی به طرف پنجره می‌رود. آثار خراش روی قفل پنجره نشان می‌دهد از داخل دست‌کاری شده است."
+      ,image:"04-BROKEN-WINDOW.png"
+    },
+    {
+      type:"عکس صحنه جرم",
+      title:"در مخفی کتابخانه",
+      desc:"قفسه کتاب‌ها کنار رفته و دری مخفی به راهروی کتابخانه باز شده است. این در به راهروی طبقه دوم می‌رسد و پارچه‌ای آبی به لولای آن گیر کرده است."
+      ,image:"05-SECRET-BOOKCASE-DOOR.png"
+    },
+    {
+      type:"عکس صحنه جرم",
+      title:"میز و یادداشت پاره‌شده",
+      desc:"کشوهای میز به‌هم‌ریخته‌اند. نامه‌بازکن روی زمین افتاده و تکه‌ای از یک یادداشت باقی مانده است: «اگر تا فردا این کار را نکنی، همه‌چیز را به پلیس می‌گویم...»"
+      ,image:"06-DESK-AND-TORN-NOTE.jpg"
+    },
+
+    {type:"مدرک پزشکی",title:"طناب قرمز",desc:"یک تکه باقی‌مانده از طناب ابریشمی قرمز در سطل زباله پیدا شده است. الیاف آن با آثار طناب دور گردن قربانی مطابقت دارد."},
+    {type:"مدرک دیجیتال",title:"آخرین پیام تلفن",desc:"آخرین پیام خروجی تلفن کاوه برای آرام بوده است: «من همه‌چیز را می‌دانم. امشب به اتاق کار بیا.»"},
+    {type:"مدرک زمانی",title:"ساعت دیواری",desc:"ساعت اتاق روی ۹:۱۵ شب متوقف شده است. این زمان می‌تواند زمان درگیری باشد، اما به‌تنهایی زمان دقیق مرگ را ثابت نمی‌کند."},
+    {type:"آزمایش اثر انگشت",title:"لیوان ویسکی",desc:"روی لیوان ویسکی آثار انگشت مریم و آرام پیدا شده است. هر دو به نوشیدن در اتاق اعتراف کرده‌اند."},
+    {type:"مدرک فنی",title:"سیم تلفن",desc:"سیم تلفن ثابت اتاق کار از پریز جدا شده بود. در نتیجه قربانی نمی‌توانسته از تلفن اتاق کمک بخواهد."},
+    {type:"اظهارات مظنون",title:"مریم، همسر کاوه",desc:"مریم می‌گوید ساعت ۹ شب به اتاق خواب رفته، قرص خواب خورده و دیگر چیزی نشنیده است. او می‌گوید کاوه قصد داشته نامه مهمی بنویسد."},
+    {type:"اظهارات مظنون",title:"کیان، پسر کاوه",desc:"کیان ادعا می‌کند تمام شب بیرون از عمارت بوده و تا ساعت ۱۰ شب بازنگشته است. او می‌گوید می‌توان از دوستش درباره حضورش سؤال کرد."},
+    {type:"اظهارات مظنون",title:"آرام، شریک تجاری",desc:"آرام می‌گوید ساعت ۹ شب وارد عمارت شده، حدود پانزده دقیقه با کاوه صحبت کرده و سپس رفته است. او ورشکستگی مالی خود را تأیید می‌کند اما قتل را انکار می‌کند."},
+    {type:"اظهارات مظنون",title:"فرهاد، وکیل",desc:"فرهاد می‌گوید ساعت ۸:۳۰ شب عمارت را ترک کرده و دیگر بازنگشته است."},
+    {type:"شهادت خدمتکار",title:"ورود آرام",desc:"خدمتکار دیده است که آرام ساعت ۹:۱۰ شب از در پشتی وارد شده، لباس‌هایش خیس بوده و یک کیف کوچک همراه داشته است. او مستقیم به سمت اتاق کار رفته است."},
+    {type:"شهادت خدمتکار",title:"رفتار مشکوک مریم",desc:"خدمتکار مریم را ساعت ۹:۳۰ شب در حال پایین آمدن از پله‌ها دیده است. لباس‌های او کمی خیس بوده؛ این موضوع با ادعای خوابیدن از ساعت ۹ تناقض دارد."},
+    {type:"دوربین امنیتی",title:"ورود و خروج کیان",desc:"دوربین ورودی ثبت کرده است که کیان ساعت ۸:۵۰ وارد عمارت شده و ساعت ۱۰:۳۰ خارج شده است. بنابراین ادعای بیرون بودن او در تمام شب درست نیست."},
+    {type:"دوربین امنیتی",title:"ورود آرام",desc:"دوربین ورود آرام را ساعت ۹:۱۰ ثبت کرده است، اما هیچ خروجی از او در دوربین‌های دروازه دیده نمی‌شود."},
+    {type:"آزمایش پارچه",title:"پارچه آبی",desc:"پارچه گیرکرده به لولای در مخفی با پارچه پیراهن آبی آرام مطابقت دارد. در آستین پیراهن او نیز پارگی کوچکی دیده شده است."},
+    {type:"ردپا",title:"کفش سایز ۴۳",desc:"رد کفش‌های خیس در مسیر بین در مخفی کتابخانه و پنجره کتابخانه ثبت شده است. سایز کفش آرام ۴۳ است."},
+    {type:"آزمایش پزشکی قانونی",title:"خون روی دستکش",desc:"دستکش سوخته متعلق به یک مرد با دست‌های بزرگ بوده است. آثار خون روی آن با نمونه خون کاوه مطابقت دارد."},
+    {type:"مدرک دارویی",title:"قرص‌های خواب مریم",desc:"در اتاق مریم بسته قرص خواب پیدا شده است. چند قرص از بسته کم شده، اما هنوز مشخص نیست چه کسی و چه زمانی از آن‌ها استفاده کرده است."},
+    {type:"یادداشت شخصی",title:"یادداشت داخل جیب کاوه",desc:"روی کاغذی در جیب کاوه نوشته شده: «آرام و کیان با هم تبانی کرده‌اند. باید با فرهاد تماس بگیرم.»"},
+    {type:"مدرک امنیتی",title:"اسلحه داخل کشو",desc:"یک اسلحه پر در کشوی میز پیدا شده است. بررسی‌ها نشان می‌دهد در زمان قتل از آن استفاده نشده است."},
+    {type:"بررسی قفل",title:"قفل اتاق کار",desc:"در اصلی اتاق کار با قفل خودکار بسته شده و کلید داخل جیب قربانی بوده است. در مخفی کتابخانه مسیر دیگری برای خروج از اتاق فراهم می‌کرده است."},
+    {type:"معاینه جسد",title:"آثار روی مچ دست",desc:"روی مچ‌های کاوه آثار فشار و بستن طناب دیده می‌شود. این آثار نشان می‌دهد او پیش از خفه‌شدن برای مدتی مهار شده بوده است."},
+    {type:"اثر انگشت",title:"لیوان دوم",desc:"یک لیوان خالی دیگر در سمت دیگر میز پیدا شده است. اثر انگشت آرام روی آن وجود دارد و نشان می‌دهد او در اتاق با کاوه نوشیده است."},
+    {type:"مدرک دیجیتال",title:"تلفن آرام",desc:"در تلفن آرام پیامی از کاوه وجود دارد: «من می‌دانم تو و کیان چه کار کرده‌اید.» پیام مربوط به همان شب است."},
+    {type:"بررسی ابزار",title:"قفل پنجره کتابخانه",desc:"روی قفل پنجره کتابخانه خراش تازه‌ای دیده می‌شود. شکل خراش با تیغه باریک نامه‌بازکن مطابقت دارد و نشان می‌دهد قفل از داخل دست‌کاری شده است."}
+  ];
+
+  const digits = n =>
+    String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+
+  let opened = new Set();
+
+  clues.forEach((clue,index) => {
+    const card = document.createElement("div");
+    card.className = "c3card";
+
+    let photo = "";
+
+    if(clue.image) {
+      const safeImage = clue.image;
+      photo = `
+        <img class="c3photo" src="${safeImage}" alt="${clue.title}"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <div style="display:none;color:#ffaaaa;font-size:11px">
+          تصویر پیدا نشد: ${safeImage}
+        </div>
+        <button class="c3zoom" type="button">🔍 بزرگ‌نمایی تصویر</button>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="c3number">${digits(index+1)}</div>
+      <div class="c3type">${clue.type}</div>
+      ${photo}
+      <div class="c3detail">
+        <b style="color:#c49aff">${clue.title}</b>
+        <p>${clue.desc}</p>
+      </div>
+    `;
+
+    card.onclick = function() {
+      if(opened.has(index)) return;
+
+      opened.add(index);
+      card.classList.add("open");
+
+      document.getElementById("c3counter").textContent =
+        digits(opened.size)+" از ۳۰ مدرک بررسی شده";
+
+      document.getElementById("c3progress").style.width =
+        (opened.size/30*100)+"%";
+
+      if(opened.size===30) {
+        document.getElementById("c3deduction").style.display = "block";
+        document.getElementById("c3deduction").scrollIntoView({
+          behavior:"smooth",
+          block:"center"
+        });
+      }
+    };
+
+    const zoomButton = card.querySelector(".c3zoom");
+
+    if(zoomButton) {
+      zoomButton.onclick = function(e) {
+        e.stopPropagation();
+        const img = card.querySelector(".c3photo");
+        if(img && img.complete && img.naturalWidth > 0) {
+          document.getElementById("c3zoomImage").src = img.src;
+          overlay.classList.add("show");
+        }
+      };
+    }
+
+    document.getElementById("c3cards").appendChild(card);
+  });
+
+  // انتخاب پرونده سوم
+  caseButton.onclick = function() {
+    menu.style.display = "none";
+    document.getElementById("intro").classList.add("hidden");
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("deduction").classList.add("hidden");
+
+    const caseTwo = document.getElementById("caseTwo");
+    if(caseTwo) caseTwo.style.display = "none";
+
+    section.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  // بازگشت به منوی پرونده‌ها
+  document.getElementById("c3back").onclick = function() {
+    section.style.display = "none";
+    menu.style.display = "block";
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+
+  // بررسی پاسخ نهایی
+  document.getElementById("c3submit").onclick = function() {
+    const killer = document.getElementById("c3killer").value;
+    const weapon = document.getElementById("c3weapon").value;
+    const escape = document.getElementById("c3escape").value;
+    const result = document.getElementById("c3result");
+
+    result.className = "c3result";
+    result.classList.remove("hidden");
+
+    if(!killer || !weapon || !escape) {
+      result.style.background = "#332407";
+      result.style.color = "#ffe09a";
+      result.textContent = "کارآگاه، لطفاً هر سه پاسخ را انتخاب کن.";
+      return;
+    }
+
+    if(killer==="aram" && weapon==="rope" && escape==="secret") {
+      result.style.background = "#182b20";
+      result.style.color = "#8bffb5";
+      result.innerHTML =
+        "پرونده ۰۰۳ با موفقیت حل شد! 🕵️<br><br>"+
+        "<b>قاتل: آرام</b><br>"+
+        "آرام برای پنهان‌کردن ورشکستگی و تبانی مالی خود با کیان، "+
+        "تصمیم گرفت کاوه را ساکت کند.<br><br>"+
+        "او ساعت ۹:۱۰ وارد عمارت شد، با کاوه نوشید، "+
+        "دست‌های او را بست و با طناب ابریشمی قرمز خفه‌اش کرد. "+
+        "سپس دستکش خون‌آلود را سوزاند و از در مخفی کتابخانه خارج شد. "+
+        "در پایان از پنجره کتابخانه فرار کرد و قفل آن را دست‌کاری کرد.<br><br>"+
+        "قفل خودکار در اصلی باعث شد اتاق از داخل قفل‌شده به نظر برسد. "+
+        "راز عمارت بلک‌وود آشکار شد!<br><br>"+
+        "تبریک، کارآگاه. تو حقیقت را پیدا کردی!";
+
+      document.body.classList.add("won");
+    } else {
+      result.style.background = "#310d12";
+      result.style.color = "#ff9999";
+      result.textContent =
+        "پاسخ درست نیست. به آثار طناب روی گردن، "+
+        "پارچه آبی، رد کفش سایز ۴۳ و پیام‌های تلفن دقت کن. "+
+        "مدارک را دوباره کنار هم بگذار.";
+    }
+
+    result.scrollIntoView({behavior:"smooth",block:"center"});
+  };
+
+})();
+</script>
+
 </body>
 </html>
