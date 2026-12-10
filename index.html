@@ -1668,6 +1668,8 @@ function refreshCaseLocks() {
         motive === "fraud";
 
       window.ROOT_RECORD_ANSWER(correct);
+      
+      if (correct) saveUnlockedCase(3);
     });
   }
 
