@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <title>ROOT — The Investigation Game</title>
+  <link rel="stylesheet" href="assets/root.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Special+Elite&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="home-page">
+
+  <header class="mobile-topbar">
+    <div class="language-switch">
+      <span>◎</span>
+      <button id="langEN" class="language-option active" type="button">EN</button>
+      <span class="language-divider">|</span>
+      <button id="langFA" class="language-option" type="button">FA</button>
+    </div>
+
+    <div class="top-icons">
+      <a href="account.html" aria-label="Account">♙</a>
+      <a href="cases.html" aria-label="Cases">▤</a>
+    </div>
+  </header>
+
+  <main class="home-main">
+
+    <section class="brand-section">
+      <div class="fingerprint-decoration"></div>
+
+      <div class="root-logo">
+        <span>R</span><span class="fingerprint-o">O</span><span>OT</span>
+      </div>
+
+      <div class="brand-line"></div>
+
+      <h1 class="brand-subtitle">THE INVESTIGATION GAME</h1>
+
+      <p class="brand-description"
+         data-en="One case. A thousand secrets..."
+         data-fa="یک پرونده، هزاران راز...">
+        One case. A thousand secrets...
+      </p>
+    </section>
+
+    <section class="main-menu">
+
+      <a class="menu-button" href="cases.html">
+        <span class="menu-icon">▶</span>
+        <span class="menu-label">
+          <strong data-en="Play Now" data-fa="شروع بازی">Play Now</strong>
+          <small data-en="Start Investigation" data-fa="شروع تحقیقات">Start Investigation</small>
+        </span>
+      </a>
+
+      <a class="menu-button" href="cases.html">
+        <span class="menu-icon">▰</span>
+        <span class="menu-label">
+          <strong data-en="Cases" data-fa="پرونده‌ها">Cases</strong>
+          <small data-en="Explore Files" data-fa="مشاهده پرونده‌ها">Explore Files</small>
+        </span>
+      </a>
+
+      <a class="menu-button" href="#survey">
+        <span class="menu-icon">▥</span>
+        <span class="menu-label">
+          <strong data-en="Survey" data-fa="نظرسنجی">Survey</strong>
+          <small data-en="Share Your Experience" data-fa="تجربه‌ات را ثبت کن">Share Your Experience</small>
+        </span>
+      </a>
+
+      <a class="menu-button" href="#opinion">
+        <span class="menu-icon">★</span>
+        <span class="menu-label">
+          <strong data-en="Your Opinion" data-fa="نظر شما">Your Opinion</strong>
+          <small data-en="We Want to Hear You" data-fa="نظرت برای ما مهم است">We Want to Hear You</small>
+        </span>
+      </a>
+
+    </section>
+
+    <section class="detective-scene">
+      <div class="evidence-stamp"
+           data-en="EVIDENCE"
+           data-fa="مدرک">
+        EVIDENCE
+      </div>
+
+      <div class="magnifier-decoration">
+        <div class="magnifier-fingerprint"></div>
+      </div>
+
+      <div class="detective-image"></div>
+
+      <div class="detective-slogan">
+        <span data-en="Investigate." data-fa="تحقیق کن.">Investigate.</span>
+        <span data-en="Discover." data-fa="کشف کن.">Discover.</span>
+        <strong data-en="Solve." data-fa="حل کن.">Solve.</strong>
+      </div>
+    </section>
+
+    <section class="information-panel">
+      <h2 data-en="ABOUT ROOT" data-fa="درباره ROOT">ABOUT ROOT</h2>
+      <p data-en="Enter the world of mystery and investigation. Solve cases, discover clues and uncover the truth."
+         data-fa="وارد دنیای راز و تحقیق شو. پرونده‌ها را حل کن، سرنخ‌ها را پیدا کن و حقیقت را آشکار کن.">
+        Enter the world of mystery and investigation. Solve cases, discover clues and uncover the truth.
+      </p>
+    </section>
+
+    <section class="feedback-section" id="survey">
+      <h2 data-en="SURVEY" data-fa="نظرسنجی">SURVEY</h2>
+      <p data-en="Your experience matters." data-fa="تجربه‌ی تو برای ما مهم است.">
+        Your experience matters.
+      </p>
+      <a href="#opinion" class="feedback-link"
+         data-en="Share your thoughts"
+         data-fa="نظرت را ثبت کن">
+        Share your thoughts
+      </a>
+    </section>
+
+    <section class="feedback-section" id="opinion">
+      <h2 data-en="YOUR OPINION" data-fa="نظر شما">YOUR OPINION</h2>
+      <p data-en="Help us make ROOT better." data-fa="به بهتر شدن ROOT کمک کن.">
+        Help us make ROOT better.
+      </p>
+      <a href="mailto:root.cases@example.com" class="feedback-link"
+         data-en="Send your opinion"
+         data-fa="ارسال نظر">
+        Send your opinion
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="home-footer">
+    <div class="footer-settings">
+      <a href="account.html" aria-label="Settings">⚙</a>
+      <span>© 2025 ROOT. All rights reserved.</span>
+      <a href="#opinion" aria-label="Information">ⓘ</a>
+    </div>
+
+    <div class="footer-motto">
+      SOLVE <b>•</b> INVESTIGATE <b>•</b> DISCOVER
+    </div>
+  </footer>
+
+  <script src="assets/root.js"></script>
+</body>
+</html>
