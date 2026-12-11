@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROOT | CASE 001 — THE LAST COPY</title>
+<style>
+:root{--bg:#0b0c0e;--panel:#151719;--panel2:#1d2023;--line:#34383c;--text:#eee9df;--muted:#a6a29a;--red:#9f2929;--gold:#b8955b;--green:#718d75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#29221c 0,#101113 45%,#090a0b 100%);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.75}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,48px);border-bottom:1px solid #ffffff18;background:#090a0bcc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-family:Georgia,serif;font-weight:900;letter-spacing:3px;font-size:22px}.brand small{display:block;color:#b9b1a3;font-size:10px;letter-spacing:4px}
+.header-actions{display:flex;gap:10px;align-items:center}.pill,.btn{border:1px solid var(--line);border-radius:8px;padding:8px 13px;color:var(--text);background:#191b1e}.btn.primary{background:var(--red);border-color:#b44747}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:auto;padding:28px 18px 70px}
+.cover{min-height:290px;border:1px solid #6d5540;border-radius:14px;overflow:hidden;position:relative;background:#171311 url('case_001_cover.png') center/cover no-repeat;display:flex;align-items:end}
+.cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#08090bf2 0%,#08090b45 65%,#08090b20)}
+.cover-content{position:relative;padding:26px;width:100%}.eyebrow{color:#d2ae76;letter-spacing:2px;font-size:12px}.cover h1{font-family:Georgia,serif;font-size:clamp(28px,5vw,46px);margin:5px 0}.cover p{max-width:650px;color:#ddd5c9;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.tag{border:1px solid #ffffff38;background:#101113bb;padding:4px 10px;border-radius:30px;font-size:12px}
+.timerbar{margin:18px 0;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 18px}.timer{font:700 28px Georgia,serif;color:#e3c18d;direction:ltr}.timer.danger{color:#ff6969}.progress{height:5px;background:#303438;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;width:100%;background:var(--gold);transition:width .5s}
+.section{margin-top:30px}.section h2{font-size:20px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}
+.story,.panel{background:linear-gradient(145deg,#191b1d,#121416);border:1px solid var(--line);border-radius:12px;padding:18px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.person{background:#202326;border:1px solid #34383c;border-radius:9px;padding:12px}.person b{display:block;color:#e1c18e}
+.clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.clue{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;transition:.18s}
+.clue.selected{border:2px solid var(--gold);transform:translateY(-2px)}
+.clue img{width:100%;height:205px;object-fit:cover;display:block;background:#222}
+.clue-body{padding:13px}.clue-body h3{margin:0 0 4px;font-size:16px}.clue-body p{margin:0;color:#c5c0b7;font-size:13px}.clue small{color:var(--gold)}
+.board{position:relative;min-height:220px;background-color:#211b17;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:28px 28px;border:1px solid #5a4432;border-radius:12px;padding:18px;overflow:hidden}
+.board-hint{color:#d0c3b0;font-size:13px;max-width:650px}.board-items{display:flex;flex-wrap:wrap;gap:9px;position:relative;z-index:2;margin-top:15px}.board-chip{background:#e2d2b6;color:#241d16;border:0;border-radius:5px;padding:8px 11px;font-size:12px;box-shadow:2px 3px 0 #0008}.board-chip.active{outline:3px solid #bd5550}.connections{color:#cdbb9e;font-size:12px;margin-top:12px}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:13px;color:#d9c9ae;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;background:#0e1012;border:1px solid #3b4044;border-radius:8px;padding:11px;color:var(--text);outline:none}.field textarea{min-height:100px;resize:vertical}.field.full{grid-column:1/-1}
+.status{display:none;margin-top:20px;padding:22px;border-radius:12px;text-align:center;border:1px solid var(--red);background:#321718}.status.show{display:block}.status h2{font-size:30px;margin:0}.status p{color:#e5caca}.footer-note{color:#8f8c85;font-size:11px;margin-top:24px;border-top:1px solid #ffffff18;padding-top:14px}
+[dir=ltr] .cover-content,[dir=ltr] .story,[dir=ltr] .panel{text-align:left}
+@media(max-width:680px){.people,.report-grid{grid-template-columns:1fr}.clues{grid-template-columns:1fr}.timerbar{grid-template-columns:1fr}.cover{min-height:250px}.clue img{height:190px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">ROOT<small>THE COLD CASES</small></div>
+ <div class="header-actions"><span class="pill" id="caseLabel">CASE 001</span><button class="btn" id="langBtn">EN</button></div>
+</header>
+<main id="app">
+ <section class="cover">
+  <div class="cover-content">
+   <div class="eyebrow" data-fa="پرونده محرمانه شماره ۰۰۱" data-en="CLASSIFIED CASE FILE 001">پرونده محرمانه شماره ۰۰۱</div>
+   <h1 data-fa="آخرین نسخه" data-en="THE LAST COPY">آخرین نسخه</h1>
+   <p data-fa="یک انتشارات قدیمی، یک اتاق قفل‌شده و شش مدرک که روایت سه نفر را زیر سؤال می‌برند." data-en="An old publishing house, a locked study, and six exhibits that put three accounts in doubt.">یک انتشارات قدیمی، یک اتاق قفل‌شده و شش مدرک که روایت سه نفر را زیر سؤال می‌برند.</p>
+   <div class="meta"><span class="tag">HARD</span><span class="tag" data-fa="۶ مدرک" data-en="6 EXHIBITS">۶ مدرک</span><span class="tag" data-fa="۱۲ دقیقه" data-en="12 MINUTES">۱۲ دقیقه</span></div>
+  </div>
+ </section>
+
+ <section class="timerbar" aria-live="polite">
+  <div><b data-fa="زمان باقی‌مانده" data-en="TIME REMAINING">زمان باقی‌مانده</b><div class="progress"><span id="timeProgress"></span></div></div>
+  <div class="timer" id="timer">12:00</div>
+ </section>
+
+ <section class="section">
+  <h2 data-fa="شرح اولیه پرونده" data-en="CASE BRIEF">شرح اولیه پرونده</h2>
+  <p class="sub" data-fa="گزارش را با دقت بخوان؛ هر جزئیات ممکن است اهمیت داشته باشد." data-en="Read the brief carefully. Any detail may matter.">گزارش را با دقت بخوان؛ هر جزئیات ممکن است اهمیت داشته باشد.</p>
+  <div class="story">
+   <p data-fa="ساعت ۲۲:۴۰، جسد آرتور وینسلو، صاحب یک انتشارات قدیمی، در اتاق مطالعه خانه‌اش پیدا شد. در اتاق از داخل قفل بود و پنجره بسته بود. هیچ نشانه‌ای از ورود اجباری وجود نداشت. پزشک قانونی زمان مرگ را بین ساعت ۲۱:۰۰ تا ۲۱:۳۰ تخمین زده است." data-en="At 22:40, Arthur Winslow, owner of an old publishing house, was found dead in his study. The room was locked from the inside and the window was closed. There were no signs of forced entry. The coroner estimates the time of death to be between 21:00 and 21:30.">ساعت ۲۲:۴۰، جسد آرتور وینسلو، صاحب یک انتشارات قدیمی، در اتاق مطالعه خانه‌اش پیدا شد. در اتاق از داخل قفل بود و پنجره بسته بود. هیچ نشانه‌ای از ورود اجباری وجود نداشت. پزشک قانونی زمان مرگ را بین ساعت ۲۱:۰۰ تا ۲۱:۳۰ تخمین زده است.</p>
+   <div class="people">
+    <div class="person"><b data-fa="هلن وینسلو" data-en="Helen Winslow">هلن وینسلو</b><span data-fa="همسر مقتول؛ می‌گوید تمام شب در سالن موسیقی بوده." data-en="The victim’s wife; says she was in the music room all evening.">همسر مقتول؛ می‌گوید تمام شب در سالن موسیقی بوده.</span></div>
+    <div class="person"><b data-fa="ادوارد کراس" data-en="Edward Cross">ادوارد کراس</b><span data-fa="منشی؛ می‌گوید ساعت ۲۱:۱۰ خانه را ترک کرده." data-en="The secretary; says he left the house at 21:10.">منشی؛ می‌گوید ساعت ۲۱:۱۰ خانه را ترک کرده.</span></div>
+    <div class="person"><b data-fa="مارکوس رید" data-en="Marcus Reed">مارکوس رید</b><span data-fa="شریک تجاری؛ می‌گوید از ۲۱:۰۰ تا ۲۱:۴۰ در کتابخانه تماس داشته." data-en="Business partner; says he was on a call in the library from 21:00 to 21:40.">شریک تجاری؛ می‌گوید از ۲۱:۰۰ تا ۲۱:۴۰ در کتابخانه تماس داشته.</span></div>
+   </div>
+   <p data-fa="آخرین جمله باقی‌مانده از دست‌نوشته مقتول: «کسی که حقیقت را می‌داند، هرگز لازم نیست ساعت را نگاه کند.»" data-en="The last surviving line from the victim’s manuscript: “The one who knows the truth never needs to look at the clock.”">آخرین جمله باقی‌مانده از دست‌نوشته مقتول: «کسی که حقیقت را می‌داند، هرگز لازم نیست ساعت را نگاه کند.»</p>
+  </div>
+ </section>
+
+ <section class="section">
+  <h2 data-fa="مدارک پرونده" data-en="CASE EXHIBITS">مدارک پرونده</h2>
+  <p class="sub" data-fa="هر مدرک را باز کن و بررسی کن. لازم نیست همه مدارک را به هم وصل کنی." data-en="Open and examine each exhibit. You do not have to connect every clue.">هر مدرک را باز کن و بررسی کن. لازم نیست همه مدارک را به هم وصل کنی.</p>
+  <div class="clues" id="clues">
+   <article class="clue" data-id="1"><img src="01_scene.jpg" alt="صحنه مطالعه"><div class="clue-body"><small>EXHIBIT 01</small><h3 data-fa="صحنه جرم" data-en="THE SCENE">صحنه جرم</h3><p data-fa="اتاق مطالعه‌ای که جسد در آن پیدا شد." data-en="The study where the body was discovered.">اتاق مطالعه‌ای که جسد در آن پیدا شد.</p></div></article>
+   <article class="clue" data-id="2"><img src="02_note.jpg" alt="یادداشت رمزآلود"><div class="clue-body"><small>EXHIBIT 02</small><h3 data-fa="یادداشت رمزآلود" data-en="THE NOTE">یادداشت رمزآلود</h3><p data-fa="«ساعت از کار ایستاد. موسیقی ادامه پیدا کرد. نسخه دوم هرگز ارسال نشد. ۳ — ۹ — ۶ — ۲. به اولین زمان اعتماد نکن.»" data-en="“The clock stopped. The song continued. The second copy was never sent. III — IX — VI — II. Do not trust the first time.”">«ساعت از کار ایستاد. موسیقی ادامه پیدا کرد. نسخه دوم هرگز ارسال نشد. ۳ — ۹ — ۶ — ۲. به اولین زمان اعتماد نکن.»</p></div></article>
+   <article class="clue" data-id="3"><img src="03_music.jpg" alt="مدرک موسیقی"><div class="clue-body"><small>EXHIBIT 03</small><h3 data-fa="مدرک موسیقی" data-en="THE MUSIC">مدرک موسیقی</h3><p data-fa="یادداشت خدمتکار: موسیقی ۲۰:۵۰ روشن شد، ۲۱:۲۰ قطع شد و ۲۱:۲۵ دوباره پخش شد." data-en="The housekeeper’s note: music began at 20:50, stopped at 21:20, and resumed at 21:25.">یادداشت خدمتکار: موسیقی ۲۰:۵۰ روشن شد، ۲۱:۲۰ قطع شد و ۲۱:۲۵ دوباره پخش شد.</p></div></article>
+   <article class="clue" data-id="4"><img src="04_clock.jpg" alt="ساعت متوقف‌شده"><div class="clue-body"><small>EXHIBIT 04</small><h3 data-fa="ساعت اتاق مطالعه" data-en="THE STUDY CLOCK">ساعت اتاق مطالعه</h3><p data-fa="ساعت روی ۹:۱۷ متوقف شده؛ تعمیرکار می‌گوید طی هفته گذشته روزانه حدود ۶ دقیقه عقب می‌افتاده." data-en="The clock stopped at 9:17. The repairer says it had been losing about six minutes per day during the previous week.">ساعت روی ۹:۱۷ متوقف شده؛ تعمیرکار می‌گوید طی هفته گذشته روزانه حدود ۶ دقیقه عقب می‌افتاده.</p></div></article>
+   <article class="clue" data-id="5"><img src="05_letter.jpg" alt="نامه ادوارد"><div class="clue-body"><small>EXHIBIT 05</small><h3 data-fa="نامه ادوارد" data-en="EDWARD’S LETTER">نامه ادوارد</h3><p data-fa="نسخه دوم طبق دستور آماده شد؛ نسخه اول ساعت ۲۰:۴۰ تحویل شد؛ نسخه دوم شخصاً ارسال نشد. کلمه‌ای با جوهر متفاوت: «فردا»." data-en="The second copy was prepared as instructed; the first was delivered at 20:40; the second was not personally sent. A different-ink word reads: “Tomorrow.”">نسخه دوم طبق دستور آماده شد؛ نسخه اول ساعت ۲۰:۴۰ تحویل شد؛ نسخه دوم شخصاً ارسال نشد. کلمه‌ای با جوهر متفاوت: «فردا».</p></div></article>
+   <article class="clue" data-id="6"><img src="06_call_log.jpg" alt="گزارش تماس‌ها"><div class="clue-body"><small>EXHIBIT 06</small><h3 data-fa="گزارش تماس‌ها" data-en="CALL LOG">گزارش تماس‌ها</h3><p data-fa="۲۰:۵۸ خروجی از کتابخانه؛ ۲۱:۱۲ ورودی بی‌پاسخ؛ ۲۱:۱۹ خروجی از اتاق مطالعه؛ ۲۱:۲۷ تماس داخلی به سالن موسیقی؛ ۲۱:۳۴ خروجی از کتابخانه. ساعت سانترال ممکن است دقیق نباشد." data-en="20:58 outgoing from library; 21:12 incoming unanswered; 21:19 outgoing from study; 21:27 internal call to music room; 21:34 outgoing from library. The exchange clock may be inaccurate.">۲۰:۵۸ خروجی از کتابخانه؛ ۲۱:۱۲ ورودی بی‌پاسخ؛ ۲۱:۱۹ خروجی از اتاق مطالعه؛ ۲۱:۲۷ تماس داخلی به سالن موسیقی؛ ۲۱:۳۴ خروجی از کتابخانه. ساعت سانترال ممکن است دقیق نباشد.</p></div></article>
+  </div>
+ </section>
+
+ <section class="section">
+  <h2 data-fa="تخته ارتباط سرنخ‌ها" data-en="EVIDENCE BOARD">تخته ارتباط سرنخ‌ها</h2>
+  <p class="sub" data-fa="دو مدرک را انتخاب کن تا بینشان ارتباط ثبت شود. این کار اختیاری است و هیچ ترتیبی اجباری نیست." data-en="Select two exhibits to record a connection. This is optional; no order is required.">دو مدرک را انتخاب کن تا بینشان ارتباط ثبت شود. این کار اختیاری است و هیچ ترتیبی اجباری نیست.</p>
+  <div class="board"><div class="board-hint" data-fa="انتخاب اول و دوم کاملاً به تصمیم تو بستگی دارد. برای حذف اتصال، روی آن در فهرست پایین بزن." data-en="Choose any first and second exhibit. To remove a connection, click it in the list below.">انتخاب اول و دوم کاملاً به تصمیم تو بستگی دارد. برای حذف اتصال، روی آن در فهرست پایین بزن.</div>
+   <div class="board-items" id="boardItems">
+    <button class="board-chip" data-id="1">01 · صحنه جرم</button><button class="board-chip" data-id="2">02 · یادداشت</button><button class="board-chip" data-id="3">03 · موسیقی</button><button class="board-chip" data-id="4">04 · ساعت</button><button class="board-chip" data-id="5">05 · نامه</button><button class="board-chip" data-id="6">06 · تماس‌ها</button>
+   </div><div class="connections" id="connections" data-fa="هنوز ارتباطی ثبت نشده." data-en="No connections recorded yet.">هنوز ارتباطی ثبت نشده.</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <h2 data-fa="گزارش نهایی کارآگاه" data-en="FINAL DETECTIVE REPORT">گزارش نهایی کارآگاه</h2>
+  <p class="sub" data-fa="وقتی آماده‌ای، نتیجه تحقیقاتت را ثبت کن." data-en="When ready, submit your investigation findings.">وقتی آماده‌ای، نتیجه تحقیقاتت را ثبت کن.</p>
+  <div class="panel report-grid">
+   <div class="field"><label data-fa="مظنون اصلی" data-en="MAIN SUSPECT">مظنون اصلی</label><select id="suspect"><option value="">انتخاب کن / Select</option><option>هلن وینسلو / Helen Winslow</option><option>ادوارد کراس / Edward Cross</option><option>مارکوس رید / Marcus Reed</option></select></div>
+   <div class="field"><label data-fa="زمان مهم از نظر تو" data-en="KEY TIME">زمان مهم از نظر تو</label><input id="keytime" placeholder="مثلاً ۲۱:۱۹ / e.g. 21:19"></div>
+   <div class="field full"><label data-fa="نظریه و استدلال تو" data-en="YOUR THEORY AND REASONING">نظریه و استدلال تو</label><textarea id="theory" placeholder="ارتباط مدارک و دلیل انتخابت را توضیح بده..."></textarea></div>
+   <div class="field full"><label data-fa="مدارکی که نظریه‌ات را پشتیبانی می‌کنند" data-en="SUPPORTING EXHIBITS">مدارکی که نظریه‌ات را پشتیبانی می‌کنند</label><input id="support" placeholder="مثلاً 02، 04 و 06"></div>
+   <div class="field full"><button class="btn primary" id="submitReport" style="width:100%" data-fa="ثبت گزارش نهایی" data-en="SUBMIT FINAL REPORT">ثبت گزارش نهایی</button></div>
+  </div>
+ </section>
+ <div class="status" id="failed"><h2 data-fa="مظنون فرار کرد!" data-en="THE SUSPECT ESCAPED!">مظنون فرار کرد!</h2><p data-fa="زمان تحقیقات به پایان رسید. این تلاش با شکست ثبت شد." data-en="Your investigation time has expired. This attempt has failed.">زمان تحقیقات به پایان رسید. این تلاش با شکست ثبت شد.</p><button class="btn primary" id="restart" data-fa="شروع دوباره پرونده" data-en="RESTART CASE">شروع دوباره پرونده</button></div>
+ <div class="footer-note" data-fa="نمونه مستقل رابط پرونده ۰۰۱. برای حساب کاربری واقعی، ذخیره امن پیشرفت و امتیاز یک‌باره، اتصال به سرویس احراز هویت و پایگاه داده سمت سرور لازم است." data-en="Standalone CASE 001 interface prototype. Real accounts, secure cross-device progress, and one-time scoring require server-side authentication and database integration.">نمونه مستقل رابط پرونده ۰۰۱. برای حساب کاربری واقعی، ذخیره امن پیشرفت و امتیاز یک‌باره، اتصال به سرویس احراز هویت و پایگاه داده سمت سرور لازم است.</div>
+</main>
+<script>
+(()=>{
+const TOTAL=12*60, KEY='root_case001_attempt_v1';
+let state=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!state) state={startedAt:Date.now(),failed:false,connections:[],scoreClaimed:false,report:null};
+if(!state.startedAt)state.startedAt=Date.now();
+const $=id=>document.getElementById(id);
+let lang='fa', selected=[];
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function remaining(){return Math.max(0,TOTAL-Math.floor((Date.now()-state.startedAt)/1000))}
+function renderTimer(){
+ let r=remaining(),m=String(Math.floor(r/60)).padStart(2,'0'),s=String(r%60).padStart(2,'0');
+ $('timer').textContent=m+':'+s;$('timeProgress').style.width=(r/TOTAL*100)+'%';
+ $('timer').classList.toggle('danger',r<=120);
+ if(r===0&&!state.failed){state.failed=true;save();$('failed').classList.add('show');document.querySelectorAll('button,input,textarea,select').forEach(x=>{if(x.id!=='restart'&&x.id!=='langBtn')x.disabled=true})}
+}
+function drawConnections(){
+ const box=$('connections');
+ if(!state.connections.length){box.textContent=lang==='fa'?'هنوز ارتباطی ثبت نشده.':'No connections recorded yet.';return}
+ box.innerHTML='';
+ state.connections.forEach((c,i)=>{
+  const b=document.createElement('button');b.className='board-chip';b.style.margin='3px';
+  b.textContent=`${c[0]} ↔ ${c[1]}  ×`;b.title='Remove connection';
+  b.onclick=()=>{state.connections.splice(i,1);save();drawConnections()};box.appendChild(b);
+ });
+}
+document.querySelectorAll('.clue').forEach(card=>card.addEventListener('click',()=>{card.classList.toggle('selected')}));
+document.querySelectorAll('.board-chip').forEach(btn=>btn.addEventListener('click',()=>{
+ if(state.failed)return;
+ const id=btn.dataset.id;
+ if(selected.includes(id)){selected=selected.filter(x=>x!==id);btn.classList.remove('active');return}
+ selected.push(id);btn.classList.add('active');
+ if(selected.length===2){
+  const pair=[...selected].sort((a,b)=>Number(a)-Number(b));
+  if(pair[0]!==pair[1]&&!state.connections.some(c=>c[0]===pair[0]&&c[1]===pair[1]))state.connections.push(pair);
+  selected=[];document.querySelectorAll('.board-chip').forEach(x=>x.classList.remove('active'));save();drawConnections();
+ }
+}));
+$('langBtn').onclick=()=>{
+ lang=lang==='fa'?'en':'fa';document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ $('langBtn').textContent=lang==='fa'?'EN':'FA';
+ document.querySelectorAll('[data-fa]').forEach(el=>{el.textContent=el.dataset[lang]});
+ drawConnections();
+};
+$('submitReport').onclick=()=>{
+ if(state.failed)return;
+ const suspect=$('suspect').value,theory=$('theory').value.trim();
+ if(!suspect||!theory){alert(lang==='fa'?'مظنون و استدلالت را وارد کن.':'Enter a suspect and your reasoning.');return}
+ state.report={suspect,keytime:$('keytime').value,theory,support:$('support').value,submittedAt:Date.now()};
+ save();alert(lang==='fa'?'گزارش ثبت شد. این نمونه هنوز به سیستم داوری و امتیازدهی متصل نیست.':'Report saved locally. This prototype is not yet connected to judging or scoring.');
+};
+$('restart').onclick=()=>{
+ state={startedAt:Date.now(),failed:false,connections:[],scoreClaimed:false,report:null};save();location.reload();
+};
+if(state.failed)$('failed').classList.add('show');
+if(state.failed){document.querySelectorAll('button,input,textarea,select').forEach(x=>{if(x.id!=='restart'&&x.id!=='langBtn')x.disabled=true})}
+drawConnections();renderTimer();setInterval(renderTimer,1000);save();
+})();
+</script>
+</body></html>
