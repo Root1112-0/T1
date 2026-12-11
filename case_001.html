@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROOT | Case 001</title><link rel="stylesheet" href="assets/root.css"></head>
+<body class="investigation-page"><div class="grain"></div>
+<header class="sub-header"><a class="back-link" href="cases.html" data-i18n="backToCases">← پرونده‌ها</a><div class="section-title"><h1>CASE 001 <span class="red-slash">/</span> <span data-i18n="investigation">میز تحقیق</span></h1></div><div class="top-actions"><span class="star-score">★ <b id="score">0</b></span><select id="language"><option value="fa">فارسی</option><option value="en">English</option></select></div></header>
+<main class="investigation-wrap">
+<div class="case-heading"><div><p class="eyebrow" data-i18n="caseLocation">لندن • ۲۱ اکتبر ۲۰۲۴</p><h2 data-i18n="caseTitle">مرگ در اتاق مطالعه</h2><p data-i18n="caseBrief">آرتور وینسلو در اتاق مطالعه قفل‌شده پیدا شد. شش مدرک را بررسی کن و ارتباطشان را پیدا کن.</p></div><div class="timer-box"><small data-i18n="timeLeft">زمان باقی‌مانده</small><strong id="timer">12:00</strong></div></div>
+<div class="board-toolbar"><span data-i18n="boardHint">روی هر کارت بزن تا توضیحاتش باز شود. برای ارتباط، دکمه نخ را بزن و دو کارت را انتخاب کن.</span><button id="threadMode" class="tool-button">＋ <span data-i18n="threadMode">اتصال با نخ قرمز</span></button></div>
+<div class="evidence-board" id="evidenceBoard">
+<svg class="thread-layer" id="threadLayer"></svg>
+<div class="evidence-grid" id="evidenceGrid">
+<article class="evidence-card" data-card="0"><button class="zoom-trigger" data-zoom="01_scene.jpg" aria-label="Zoom">⌕</button><img src="01_scene.jpg" alt="Scene"><div class="card-caption"><b data-i18n="clue1">صحنه جرم</b><small>PHOTO 01</small></div></article>
+<article class="evidence-card" data-card="1"><button class="zoom-trigger" data-zoom="02_note.jpg">⌕</button><img src="02_note.jpg" alt="Note"><div class="card-caption"><b data-i18n="clue2">یادداشت پاره‌شده</b><small>PHOTO 02</small></div></article>
+<article class="evidence-card" data-card="2"><button class="zoom-trigger" data-zoom="03_music.jpg">⌕</button><img src="03_music.jpg" alt="Music"><div class="card-caption"><b data-i18n="clue3">صفحه موسیقی</b><small>PHOTO 03</small></div></article>
+<article class="evidence-card" data-card="3"><button class="zoom-trigger" data-zoom="04_clock.jpg">⌕</button><img src="04_clock.jpg" alt="Clock"><div class="card-caption"><b data-i18n="clue4">ساعت متوقف‌شده</b><small>PHOTO 04</small></div></article>
+<article class="evidence-card" data-card="4"><button class="zoom-trigger" data-zoom="05_letter.jpg">⌕</button><img src="05_letter.jpg" alt="Letter"><div class="card-caption"><b data-i18n="clue5">نامه محرمانه</b><small>PHOTO 05</small></div></article>
+<article class="evidence-card" data-card="5"><button class="zoom-trigger" data-zoom="06_call_log.jpg">⌕</button><img src="06_call_log.jpg" alt="Call log"><div class="card-caption"><b data-i18n="clue6">گزارش تماس‌ها</b><small>PHOTO 06</small></div></article>
+</div></div>
+<section class="suspect-section"><div class="section-heading"><h2 data-i18n="suspects">کارت مظنون‌ها</h2><span data-i18n="suspectHint">برای دیدن اطلاعات، کارت را انتخاب کن</span></div><div class="suspect-grid">
+<button class="suspect-card" data-suspect="0"><img src="05_letter.jpg" alt=""><b>Helen Winslow</b><small data-i18n="wife">همسر • انگیزه نامشخص</small></button>
+<button class="suspect-card" data-suspect="1"><img src="02_note.jpg" alt=""><b>Edward Miller</b><small data-i18n="secretary">منشی • دسترسی به اسناد</small></button>
+<button class="suspect-card" data-suspect="2"><img src="06_call_log.jpg" alt=""><b>Marcus Reed</b><small data-i18n="partner">شریک تجاری • اختلاف مالی</small></button>
+</div></section>
+<section class="deduction-panel"><h2 data-i18n="yourTheory">نظریه تو</h2><p data-i18n="chooseMotive">چه کسی انگیزه قوی‌تری داشت؟</p><div class="choice-row"><label><input type="radio" name="suspectChoice" value="0"><span>Helen Winslow</span></label><label><input type="radio" name="suspectChoice" value="1"><span>Edward Miller</span></label><label><input type="radio" name="suspectChoice" value="2"><span>Marcus Reed</span></label></div><label class="motive-label" for="motive" data-i18n="motiveLabel">انگیزه احتمالی</label><select id="motive"><option value="" data-i18n="selectMotive">انتخاب کن...</option><option value="money" data-i18n="money">منفعت مالی</option><option value="revenge" data-i18n="revenge">انتقام</option><option value="secret" data-i18n="secret">پنهان کردن یک راز</option><option value="jealousy" data-i18n="jealousy">حسادت</option></select><button id="submitTheory" class="button button-red" data-i18n="saveTheory">ثبت نظریه</button><p id="theoryMessage" class="feedback" aria-live="polite"></p></section>
+</main>
+<div class="modal" id="detailModal"><div class="modal-card"><button class="modal-close" data-close>×</button><small id="detailKicker"></small><h2 id="detailTitle"></h2><p id="detailText"></p></div></div>
+<div class="modal zoom-modal" id="zoomModal"><div class="zoom-shell"><button class="modal-close" data-close>×</button><button id="zoomOut" class="zoom-control">−</button><button id="zoomIn" class="zoom-control">＋</button><img id="zoomImage" src="" alt="Zoomed evidence"></div></div>
+<script src="assets/root.js"></script><script src="assets/case001.js"></script></body></html>
