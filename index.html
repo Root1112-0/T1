@@ -153,5 +153,258 @@ document.querySelectorAll(".nav").forEach(btn=>btn.addEventListener("click",()=>
  const page=btn.dataset.page;if(page!=="home")notify(words[lang][page+"Msg"]||words[lang].accountMsg);
 }));
 </script>
+  
+<section id="case002" dir="rtl">
+  <style>
+    #case002 {
+      background:#050505;color:#eee;padding:20px;
+      font-family:Tahoma,sans-serif;
+    }
+    #case002 .case-title {
+      color:#d00000;text-align:center;font-size:25px;
+      margin-bottom:8px;
+    }
+    #case002 .case-story {
+      color:#bbb;line-height:2;margin-bottom:20px;
+    }
+    #case002 .evidence-grid {
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:12px;
+    }
+    #case002 .evidence-card {
+      height:205px;perspective:1000px;cursor:pointer;
+    }
+    #case002 .card-inner {
+      width:100%;height:100%;position:relative;
+      transform-style:preserve-3d;transition:transform .7s;
+    }
+    #case002 .evidence-card.flipped .card-inner {
+      transform:rotateY(180deg);
+    }
+    #case002 .card-front,#case002 .card-back {
+      position:absolute;inset:0;border:1px solid #850000;
+      border-radius:10px;backface-visibility:hidden;
+      -webkit-backface-visibility:hidden;box-sizing:border-box;
+      overflow:hidden;
+    }
+    #case002 .card-front {
+      background:linear-gradient(145deg,#191919,#050505);
+      display:flex;flex-direction:column;align-items:center;
+      justify-content:center;
+    }
+    #case002 .card-number {
+      color:#e00000;font:bold 38px monospace;
+    }
+    #case002 .card-type {
+      color:#aaa;font-size:11px;letter-spacing:3px;margin-top:12px;
+    }
+    #case002 .watermark {
+      position:absolute;bottom:8px;right:12px;
+      color:#460000;font:bold 20px monospace;
+    }
+    #case002 .card-back {
+      transform:rotateY(180deg);
+      background:linear-gradient(145deg,#260000,#080000);
+      padding:14px 12px;display:flex;flex-direction:column;
+      overflow-y:auto;
+    }
+    #case002 .card-back h3 {
+      color:#e00000;font-size:15px;margin:0 0 10px;
+    }
+    #case002 .card-back p {
+      color:#ddd;font-size:12px;line-height:1.9;margin:0;
+    }
+    #case002 .back-number {
+      color:#9b5555;font:10px monospace;margin-top:auto;padding-top:8px;
+    }
+    #case002 .progress-label {
+      color:#aaa;font-size:12px;margin-top:18px;
+    }
+    #case002 .progress-track {
+      height:5px;background:#222;margin-top:8px;
+      border-radius:5px;overflow:hidden;
+    }
+    #case002 #caseProgress {
+      height:100%;width:0;background:#d00000;transition:width .4s;
+    }
+    #case002 .answer-area {
+      display:none;border:1px solid #850000;
+      padding:18px;margin-top:25px;border-radius:10px;
+      background:#100606;
+    }
+    #case002 .answer-area h3 {color:#d00000;}
+    #case002 label {display:block;color:#ccc;margin:14px 0 6px;}
+    #case002 select {
+      width:100%;padding:12px;background:#111;color:#fff;
+      border:1px solid #850000;border-radius:6px;
+    }
+    #case002 button {
+      background:#8d0000;color:white;border:0;
+      padding:12px 20px;border-radius:6px;
+      margin-top:18px;cursor:pointer;
+    }
+    #case002 #caseResult {
+      line-height:2;margin-top:14px;color:#ddd;
+    }
+    @media(max-width:600px) {
+      #case002 .evidence-card {height:185px;}
+      #case002 .evidence-grid {gap:8px;}
+    }
+    @media(max-width:370px) {
+      #case002 .evidence-card {height:165px;}
+    }
+  </style>
+
+  <h2 class="case-title">CASE 002 — آخرین تماس</h2>
+  <div class="case-story">
+    ساعت ۲۳:۴۰ جسد آرش نادری در دفتر قفل‌شده‌اش پیدا شد.
+    سه نفر مظنون‌اند. ۹ مدرک زیر را بررسی کن و حقیقت را کشف کن.
+  </div>
+
+  <div class="evidence-grid">
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">01</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>گزارش پزشکی</h3><p>زمان تقریبی مرگ بین ساعت ۲۲:۴۵ تا ۲۳:۱۵ اعلام شده است. روی بدن نشانه‌ای از درگیری دیده نمی‌شود.</p><span class="back-number">01 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">02</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>دوربین پارکینگ</h3><p>خودروی سارا ساعت ۲۲:۰۸ خارج شده؛ اما خودروی امیر ساعت ۲۲:۵۱ وارد پارکینگ شده است.</p><span class="back-number">02 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">03</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>دفتر ورود</h3><p>کارت ورود امیر ساعت ۲۲:۵۴ ثبت شده، ولی او گفته تمام شب در خانه بوده است.</p><span class="back-number">03 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">04</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>پیام حذف‌شده</h3><p>در تلفن مقتول پیام بازیابی‌شده‌ای وجود دارد: «اگر قرارداد را امضا نکنی، همه‌چیز را از دست می‌دهی.» فرستنده: امیر.</p><span class="back-number">04 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">05</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>قفل اتاق</h3><p>قفل در از داخل فعال بوده؛ اما سیستم نشان می‌دهد قفل الکترونیکی با کارت مدیر ساختمان از راه دور بازنشانی شده است.</p><span class="back-number">05 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">06</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>گزارش نگهبانی</h3><p>نیما ساعت ۲۳:۰۵ برای چند دقیقه از اتاق کنترل خارج شده است. او ابتدا این موضوع را انکار کرده بود.</p><span class="back-number">06 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">07</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>قرارداد نیمه‌کاره</h3><p>در قرارداد جدید، سهم امیر از شرکت حذف می‌شد. امضای نهایی قرار بود صبح روز بعد ثبت شود.</p><span class="back-number">07 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">08</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>تماس تلفنی</h3><p>تماسی از تلفن امیر به دفتر مقتول در ساعت ۲۳:۱۲ ثبت شده؛ اما امیر گفته آن شب هیچ تماسی نگرفته است.</p><span class="back-number">08 / ROOT</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-card" onclick="case002Flip(this)">
+      <div class="card-inner">
+        <div class="card-front"><span class="card-number">09</span><span class="card-type">EVIDENCE</span><span class="watermark">ROOT</span></div>
+        <div class="card-back"><h3>اثر انگشت</h3><p>اثر انگشت امیر روی کارت مدیر ساختمان پیدا شده است. او ادعا می‌کند ماه‌هاست آن کارت را ندیده.</p><span class="back-number">09 / ROOT</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-label">
+    مدارک بررسی‌شده: <span id="caseOpened">0</span> از 9
+  </div>
+  <div class="progress-track"><div id="caseProgress"></div></div>
+
+  <div class="answer-area" id="caseAnswer">
+    <h3>مرحله نهایی — نتیجه تحقیقات</h3>
+    <p>با توجه به مدارک، نظریه خودت را ثبت کن.</p>
+
+    <label>مقصر اصلی چه کسی است؟</label>
+    <select id="caseSuspect">
+      <option value="">انتخاب کن...</option>
+      <option value="sara">سارا</option>
+      <option value="amir">امیر</option>
+      <option value="nima">نیما</option>
+    </select>
+
+    <label>انگیزه اصلی چه بوده؟</label>
+    <select id="caseMotive">
+      <option value="">انتخاب کن...</option>
+      <option value="money">سرقت پول</option>
+      <option value="contract">جلوگیری از حذف سهم در قرارداد</option>
+      <option value="revenge">انتقام شخصی</option>
+    </select>
+
+    <label>کدام مدرک بیشترین ارتباط را با ورود دارد؟</label>
+    <select id="caseEntry">
+      <option value="">انتخاب کن...</option>
+      <option value="keycard">کارت مدیر ساختمان</option>
+      <option value="window">پنجره اتاق</option>
+      <option value="guard">ورود با کمک نگهبان</option>
+    </select>
+
+    <button onclick="case002Check()">ثبت نتیجه نهایی</button>
+    <div id="caseResult" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById("case002");
+      if (!root || root.dataset.ready) return;
+      root.dataset.ready = "1";
+
+      let opened = 0;
+      const cards = root.querySelectorAll(".evidence-card");
+
+      root.querySelectorAll(".evidence-card").forEach(card => {
+        card.addEventListener("click", () => {
+          if (card.classList.contains("flipped")) return;
+          card.classList.add("flipped");
+          opened++;
+          root.querySelector("#caseOpened").textContent = opened;
+          root.querySelector("#caseProgress").style.width =
+            (opened / cards.length * 100) + "%";
+
+          if (opened === cards.length) {
+            root.querySelector("#caseAnswer").style.display = "block";
+          }
+        });
+      });
+
+      root.querySelector("button").addEventListener("click", () => {
+        const suspect = root.querySelector("#caseSuspect").value;
+        const motive = root.querySelector("#caseMotive").value;
+        const entry = root.querySelector("#caseEntry").value;
+        const result = root.querySelector("#caseResult");
+
+        if (!suspect || !motive || !entry) {
+          result.textContent = "لطفاً هر سه پاسخ را انتخاب کن.";
+          return;
+        }
+
+        if (suspect === "amir" && motive === "contract" && entry === "keycard") {
+          result.innerHTML = "<strong style='color:#00cc77'>پرونده حل شد!</strong><br>امیر مظنون اصلی است. مدارک نشان می‌دهند او درباره حضورش در ساختمان دروغ گفته و کارت مدیر ساختمان در اختیارش بوده. حذف سهم او از قرارداد انگیزه احتمالی‌اش بوده است.";
+        } else {
+          result.innerHTML = "<strong style='color:#e00000'>نظریه نادرست است.</strong><br>مدارک را دوباره بررسی کن و تناقض‌ها را کنار هم بگذار.";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
