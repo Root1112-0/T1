@@ -1,0 +1,535 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>ROOT — Case 001</title>
+  <link rel="stylesheet" href="assets/root.css">
+  <style>
+    .investigation {
+      width: min(100% - 32px, 1000px);
+      margin: auto;
+      padding: 26px 0 70px;
+    }
+
+    .investigation-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .back-link {
+      color: #d7c9ae;
+      text-decoration: none;
+      border: 1px solid #554638;
+      padding: 9px 13px;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .case-intro {
+      border-bottom: 1px solid #493a2e;
+      padding-bottom: 22px;
+      margin-bottom: 28px;
+    }
+
+    .case-kicker {
+      color: #b94a40;
+      letter-spacing: 3px;
+      font-size: 11px;
+    }
+
+    .case-intro h1 {
+      color: #e2d5bd;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(29px, 6vw, 45px);
+      letter-spacing: 3px;
+      margin: 10px 0;
+    }
+
+    .case-intro p {
+      color: #ad9f8b;
+      font-size: 13px;
+      line-height: 1.9;
+      max-width: 680px;
+    }
+
+    .investigation-section {
+      margin: 34px 0;
+    }
+
+    .investigation-section h2 {
+      color: #dfd1b8;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 19px;
+      letter-spacing: 2px;
+      margin-bottom: 7px;
+    }
+
+    .section-note {
+      color: #988b78;
+      font-size: 12px;
+      line-height: 1.8;
+      margin-bottom: 17px;
+    }
+
+    .scene-image {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block;
+      border: 1px solid #514131;
+      filter: contrast(1.05) brightness(.78);
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .evidence-card {
+      background: #15120f;
+      border: 1px solid #493a2e;
+      padding: 9px;
+      color: #e1d4bd;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .evidence-card:hover,
+    .evidence-card.selected {
+      border-color: #b94a40;
+      transform: translateY(-2px);
+    }
+
+    .evidence-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      filter: sepia(.2) brightness(.8);
+    }
+
+    .evidence-card strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin: 10px 2px 4px;
+    }
+
+    .evidence-card small {
+      color: #a2937e;
+      font-size: 10px;
+      line-height: 1.6;
+      display: block;
+      margin: 0 2px 5px;
+    }
+
+    .suspect-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .suspect-card {
+      background: #15120f;
+      border: 1px solid #493a2e;
+      color: #e1d4bd;
+      padding: 17px 12px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .suspect-card.selected {
+      border-color: #b94a40;
+      box-shadow: inset 0 0 0 1px #b94a40;
+    }
+
+    .suspect-symbol {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 58px;
+      border: 1px solid #70553d;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      color: #b94a40;
+      font-family: Georgia, serif;
+      font-size: 22px;
+    }
+
+    .suspect-card strong {
+      font-size: 13px;
+      font-weight: 500;
+      display: block;
+    }
+
+    .suspect-card small {
+      color: #a2937e;
+      font-size: 10px;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .motive-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .motive-option {
+      border: 1px solid #493a2e;
+      background: #15120f;
+      color: #d9cbb3;
+      padding: 14px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .motive-option.selected {
+      border-color: #b94a40;
+      color: #fff0d9;
+    }
+
+    .submit-theory {
+      display: block;
+      width: 100%;
+      border: 1px solid #a34239;
+      background: #762a25;
+      color: #f0dfc5;
+      padding: 16px;
+      margin-top: 20px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .submit-theory:hover {
+      background: #91352e;
+    }
+
+    .theory-result {
+      border: 1px solid #493a2e;
+      background: #15120f;
+      padding: 18px;
+      margin-top: 15px;
+      color: #d9cbb3;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .theory-result[hidden] {
+      display: none;
+    }
+
+    .evidence-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(0,0,0,.92);
+    }
+
+    .evidence-modal[hidden] {
+      display: none;
+    }
+
+    .modal-panel {
+      width: min(100%, 650px);
+      background: #15120f;
+      border: 1px solid #70553d;
+      padding: 14px;
+      position: relative;
+    }
+
+    .modal-panel img {
+      width: 100%;
+      max-height: 65vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-panel h3 {
+      color: #e2d5bd;
+      margin: 12px 0 5px;
+      font-size: 16px;
+    }
+
+    .modal-panel p {
+      color: #a99a82;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      background: #762a25;
+      color: white;
+      border: 0;
+      width: 34px;
+      height: 34px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    html[dir="rtl"] .investigation {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .evidence-card,
+    html[dir="rtl"] .motive-option {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .modal-close {
+      right: auto;
+      left: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .evidence-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .suspect-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .suspect-card {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 13px;
+        padding: 12px;
+      }
+
+      .suspect-symbol {
+        flex: 0 0 48px;
+        width: 48px;
+        height: 48px;
+        margin: 0;
+      }
+
+      .motive-list {
+        grid-template-columns: 1fr;
+      }
+
+      .investigation {
+        padding-top: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="investigation">
+    <header class="investigation-top">
+      <a class="back-link" href="cases.html"
+         data-en="← CASE FILES" data-fa="بازگشت به پرونده‌ها →">← CASE FILES</a>
+
+      <div class="language-switch">
+        <button id="langEN" type="button" class="active"
+                aria-pressed="true">EN</button>
+        <button id="langFA" type="button"
+                aria-pressed="false">FA</button>
+      </div>
+    </header>
+
+    <section class="case-intro">
+      <span class="case-kicker">ROOT / CASE 001</span>
+      <h1 data-en="THE SILENT ROOM" data-fa="اتاق خاموش">THE SILENT ROOM</h1>
+      <p data-en="A room locked from the inside. A missing hour. Six pieces of evidence. Investigate carefully, connect the details, and decide who is responsible."
+         data-fa="اتاقی که از داخل قفل شده بود. یک ساعت گمشده. شش مدرک. با دقت تحقیق کن، جزئیات را به هم وصل کن و تصمیم بگیر چه کسی مسئول است.">
+        A room locked from the inside. A missing hour. Six pieces of evidence. Investigate carefully, connect the details, and decide who is responsible.
+      </p>
+    </section>
+
+    <section class="investigation-section">
+      <h2 data-en="01 — CRIME SCENE" data-fa="۰۱ — صحنه جرم">01 — CRIME SCENE</h2>
+      <p class="section-note"
+         data-en="Study the room before examining the evidence."
+         data-fa="قبل از بررسی مدارک، صحنه را با دقت نگاه کن.">
+        Study the room before examining the evidence.
+      </p>
+      <img class="scene-image" src="01_scene.jpg" alt="Crime scene">
+    </section>
+
+    <section class="investigation-section">
+      <h2 data-en="02 — EVIDENCE BOARD" data-fa="۰۲ — تابلوی مدارک">02 — EVIDENCE BOARD</h2>
+      <p class="section-note"
+         data-en="Select evidence cards to mark them for your investigation. Open any card to inspect it."
+         data-fa="برای مشخص کردن مدارک، کارت‌ها را انتخاب کن. برای بررسی دقیق‌تر روی هر کارت بزن.">
+        Select evidence cards to mark them for your investigation. Open any card to inspect it.
+      </p>
+
+      <div class="evidence-grid">
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="scene"
+          data-image="01_scene.jpg"
+          data-title="The Room"
+          data-description="The room was locked from the inside. Look for anything out of place.">
+          <img src="01_scene.jpg" alt="The room">
+          <strong data-en="The Room" data-fa="اتاق">The Room</strong>
+          <small data-en="The locked room" data-fa="اتاق قفل‌شده">The locked room</small>
+        </button>
+
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="note"
+          data-image="02_note.jpg"
+          data-title="The Note"
+          data-description="A handwritten note was found near the desk.">
+          <img src="02_note.jpg" alt="The note">
+          <strong data-en="The Note" data-fa="یادداشت">The Note</strong>
+          <small data-en="A hidden message" data-fa="پیامی پنهان">A hidden message</small>
+        </button>
+
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="music"
+          data-image="03_music.jpg"
+          data-title="The Music"
+          data-description="A record was left playing. Was it part of the plan?">
+          <img src="03_music.jpg" alt="The music">
+          <strong data-en="The Music" data-fa="موسیقی">The Music</strong>
+          <small data-en="A strange detail" data-fa="جزئیاتی عجیب">A strange detail</small>
+        </button>
+
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="clock"
+          data-image="04_clock.jpg"
+          data-title="The Clock"
+          data-description="The clock stopped at a time that may matter.">
+          <img src="04_clock.jpg" alt="The clock">
+          <strong data-en="The Clock" data-fa="ساعت">The Clock</strong>
+          <small data-en="A missing hour" data-fa="یک ساعت گمشده">A missing hour</small>
+        </button>
+
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="letter"
+          data-image="05_letter.jpg"
+          data-title="The Letter"
+          data-description="A letter contains information someone wanted hidden.">
+          <img src="05_letter.jpg" alt="The letter">
+          <strong data-en="The Letter" data-fa="نامه">The Letter</strong>
+          <small data-en="A secret revealed" data-fa="رازی آشکارشده">A secret revealed</small>
+        </button>
+
+        <button class="evidence-card" type="button"
+          data-evidence data-select-evidence="call"
+          data-image="06_call_log.jpg"
+          data-title="The Call Log"
+          data-description="The call history may reveal who was in contact with the victim.">
+          <img src="06_call_log.jpg" alt="The call log">
+          <strong data-en="The Call Log" data-fa="فهرست تماس‌ها">The Call Log</strong>
+          <small data-en="Who called?" data-fa="چه کسی تماس گرفت؟">Who called?</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="investigation-section">
+      <h2 data-en="03 — SUSPECTS" data-fa="۰۳ — مظنون‌ها">03 — SUSPECTS</h2>
+      <p class="section-note"
+         data-en="Choose the person you believe is responsible."
+         data-fa="کسی را که فکر می‌کنی مسئول این اتفاق است انتخاب کن.">
+        Choose the person you believe is responsible.
+      </p>
+
+      <div class="suspect-grid">
+        <button class="suspect-card" type="button"
+                data-suspect="alex" aria-pressed="false">
+          <span class="suspect-symbol">A</span>
+          <span>
+            <strong data-en="Alex Morgan" data-fa="الکس مورگان">Alex Morgan</strong>
+            <small data-en="The business partner" data-fa="شریک تجاری">The business partner</small>
+          </span>
+        </button>
+
+        <button class="suspect-card" type="button"
+                data-suspect="clara" aria-pressed="false">
+          <span class="suspect-symbol">C</span>
+          <span>
+            <strong data-en="Clara Hayes" data-fa="کلارا هیز">Clara Hayes</strong>
+            <small data-en="The personal assistant" data-fa="دستیار شخصی">The personal assistant</small>
+          </span>
+        </button>
+
+        <button class="suspect-card" type="button"
+                data-suspect="henry" aria-pressed="false">
+          <span class="suspect-symbol">H</span>
+          <span>
+            <strong data-en="Henry Cole" data-fa="هنری کول">Henry Cole</strong>
+            <small data-en="The old friend" data-fa="دوست قدیمی">The old friend</small>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section class="investigation-section">
+      <h2 data-en="04 — YOUR THEORY" data-fa="۰۴ — نظریه تو">04 — YOUR THEORY</h2>
+      <p class="section-note"
+         data-en="What was the motive?"
+         data-fa="انگیزه چه بوده است؟">
+        What was the motive?
+      </p>
+
+      <div class="motive-list">
+        <button class="motive-option" type="button"
+                data-motive="money" aria-pressed="false"
+                data-en="Money and inheritance"
+                data-fa="پول و ارث">Money and inheritance</button>
+
+        <button class="motive-option" type="button"
+                data-motive="revenge" aria-pressed="false"
+                data-en="Revenge"
+                data-fa="انتقام">Revenge</button>
+
+        <button class="motive-option" type="button"
+                data-motive="jealousy" aria-pressed="false"
+                data-en="Jealousy"
+                data-fa="حسادت">Jealousy</button>
+
+        <button class="motive-option" type="button"
+                data-motive="secret" aria-pressed="false"
+                data-en="A hidden secret"
+                data-fa="یک راز پنهان">A hidden secret</button>
+      </div>
+
+      <button class="submit-theory" id="submitTheory" type="button"
+              data-en="SUBMIT MY THEORY"
+              data-fa="ثبت نظریه من">SUBMIT MY THEORY</button>
+
+      <div class="theory-result" id="theoryResult" hidden
+           role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="cases-footer">
+      ROOT — EVERY DETAIL MATTERS
+    </footer>
+  </main>
+
+  <div class="evidence-modal" id="evidenceModal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true"
+         aria-labelledby="evidenceModalTitle">
+      <button class="modal-close" id="evidenceModalClose"
+              type="button" aria-label="Close">×</button>
+      <img id="evidenceModalImage" src="" alt="">
+      <h3 id="evidenceModalTitle"></h3>
+      <p id="evidenceModalDescription"></p>
+    </div>
+  </div>
+
+  <script src="assets/root.js"></script>
+  <script src="assets/case001.js"></script>
+</body>
+</html>
